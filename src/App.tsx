@@ -1922,56 +1922,12 @@ export function App() {
         {panel === null && (<>
         {/* Path toolbar — sticky while reading */}
         <div className="sticky top-14 z-10 -mx-4 mt-4 bg-[var(--bg)]/95 px-4 pb-2 pt-2 backdrop-blur sm:-mx-6 sm:px-6 md:mx-0 md:top-16 md:w-full md:rounded-b-[24px] md:px-4">
-          {/* Reading mode: Full Path | One by One */}
-          <div
-            role="group"
-            aria-label="Reading mode"
-            className="relative grid grid-cols-2 rounded-full bg-[var(--tint)] p-1"
-          >
-            <span
-              aria-hidden="true"
-              className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_6px_16px_-6px_var(--accent)] transition-transform duration-300 ease-out"
-              style={{ transform: focusMode ? "translateX(100%)" : "translateX(0)" }}
-            />
-            {([
-              { focus: false, icon: "list" as IconName, label: "Full Path", sub: "Scroll all verses" },
-              { focus: true, icon: "card" as IconName, label: "One by One", sub: "One verse at a time" },
-            ]).map((mode) => (
-              <button
-                key={mode.label}
-                type="button"
-                aria-pressed={focusMode === mode.focus}
-                onClick={() => {
-                  if (focusMode === mode.focus) return;
-                  setAutoScroll(false);
-                  setPanel(null);
-                  setFocusMode(mode.focus);
-                  if (mode.focus) {
-                    requestAnimationFrame(() => {
-                      document
-                        .getElementById("focus-card")
-                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    });
-                  }
-                }}
-                className={`relative z-10 flex min-h-12 items-center justify-center gap-1.5 rounded-full px-2 py-2 transition-colors sm:gap-2 sm:px-3 ${
-                  focusMode === mode.focus ? "text-[var(--on-accent)]" : "text-[var(--dim)]"
-                }`}
-              >
-                <Icon name={mode.icon} size={19} />
-                <span className="text-left leading-tight">
-                  <span className="block whitespace-nowrap text-sm font-bold sm:text-[15px]">{mode.label}</span>
-                  <span className={`hidden text-[11px] font-medium min-[400px]:block ${focusMode === mode.focus ? "opacity-85" : "opacity-75"}`}>{mode.sub}</span>
-                </span>
-              </button>
-            ))}
-          </div>
           <button
             type="button"
             aria-haspopup="dialog"
             aria-expanded={versePickerOpen}
             onClick={() => setVersePickerOpen(true)}
-            className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-[var(--surface)] px-4 py-2.5 text-left shadow-[var(--card-shadow)] transition-transform active:scale-[0.99]"
+            className="flex min-h-12 w-full items-center gap-3 rounded-2xl bg-[var(--surface)] px-4 py-2.5 text-left shadow-[var(--card-shadow)] transition-transform active:scale-[0.99]"
           >
             <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full bg-[var(--maroon)] px-1 text-sm font-bold text-[#fff7ea]">
               {badgeText(currentEntry.verse)}
@@ -2098,6 +2054,50 @@ export function App() {
                 </button>
               )}
             </span>
+          </div>
+          {/* Reading mode: Full Path | One by One */}
+          <div
+            role="group"
+            aria-label="Reading mode"
+            className="relative mt-2 grid grid-cols-2 rounded-full bg-[var(--tint)] p-1"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_6px_16px_-6px_var(--accent)] transition-transform duration-300 ease-out"
+              style={{ transform: focusMode ? "translateX(100%)" : "translateX(0)" }}
+            />
+            {([
+              { focus: false, icon: "list" as IconName, label: "Full Path", sub: "Scroll all verses" },
+              { focus: true, icon: "card" as IconName, label: "One by One", sub: "One verse at a time" },
+            ]).map((mode) => (
+              <button
+                key={mode.label}
+                type="button"
+                aria-pressed={focusMode === mode.focus}
+                onClick={() => {
+                  if (focusMode === mode.focus) return;
+                  setAutoScroll(false);
+                  setPanel(null);
+                  setFocusMode(mode.focus);
+                  if (mode.focus) {
+                    requestAnimationFrame(() => {
+                      document
+                        .getElementById("focus-card")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
+                  }
+                }}
+                className={`relative z-10 flex min-h-12 items-center justify-center gap-1.5 rounded-full px-2 py-2 transition-colors sm:gap-2 sm:px-3 ${
+                  focusMode === mode.focus ? "text-[var(--on-accent)]" : "text-[var(--dim)]"
+                }`}
+              >
+                <Icon name={mode.icon} size={19} />
+                <span className="text-left leading-tight">
+                  <span className="block whitespace-nowrap text-sm font-bold sm:text-[15px]">{mode.label}</span>
+                  <span className={`hidden text-[11px] font-medium min-[400px]:block ${focusMode === mode.focus ? "opacity-85" : "opacity-75"}`}>{mode.sub}</span>
+                </span>
+              </button>
+            ))}
           </div>
         </div>
 
