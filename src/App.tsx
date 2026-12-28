@@ -1050,13 +1050,13 @@ export function App() {
     ) : null;
 
   const NAV_ITEMS: { view: Panel; icon: IconName; label: string; sub: string; counter?: boolean }[] = [
-    { view: null, icon: "book", label: "Read the Path", sub: "Doha & chaupais" },
+    { view: null, icon: "book", label: "Read the Path", sub: "Doha & Chaupais" },
     { view: null, icon: "check", label: "Recitation Counter", sub: `Today: ${todayCount} · tap to count`, counter: true },
     { view: "pdf", icon: "download", label: "Download PDF", sub: "Save path on your phone" },
     { view: "video", icon: "video", label: "Watch Full Video", sub: "Whole Chalisa in one video" },
-    { view: "jaap", icon: "mala", label: "Jaap Mala", sub: "108 jaap counter" },
+    { view: "jaap", icon: "mala", label: "Jaap Mala", sub: "108 Jaap Counter" },
     { view: "bookmarks", icon: "bookmark", label: "Bookmarks", sub: bookmarks.length ? `${bookmarks.length} saved` : "Your saved verses" },
-    { view: "options", icon: "sliders", label: "Reading Options", sub: "Arth, text size, listen voice" },
+    { view: "options", icon: "sliders", label: "Reading Options", sub: "Arth, Text Size, Listen Voice" },
     { view: "options", icon: "bell", label: "Reminder", sub: prefs.reminderOn ? `Daily at ${prefs.reminderTime}` : "Daily path reminder" },
     { view: "feedback", icon: "chat", label: "Feedback", sub: "Tell us what else you want" },
   ];
@@ -1227,7 +1227,7 @@ export function App() {
           {([
             { view: "pdf" as Panel, icon: "download" as IconName, label: "Download PDF", shortLabel: "PDF", sub: "Save the path on your phone" },
             { view: "video" as Panel, icon: "video" as IconName, label: "Watch Video", shortLabel: "Video", sub: "Whole Chalisa in one video" },
-            { view: "jaap" as Panel, icon: "mala" as IconName, label: "Jaap Mala", shortLabel: "Jaap", sub: "108 jaap counter" },
+            { view: "jaap" as Panel, icon: "mala" as IconName, label: "Jaap Mala", shortLabel: "Jaap", sub: "108 Jaap Counter" },
             { view: "bookmarks" as Panel, icon: "bookmark" as IconName, label: "Bookmarks", shortLabel: "Saved", sub: bookmarks.length ? `${bookmarks.length} saved verse${bookmarks.length === 1 ? "" : "s"}` : "Your saved verses" },
           ]).map((card, i) => (
             <button
@@ -1328,8 +1328,8 @@ export function App() {
                 </span>
               )}
               <span className="leading-tight">
-                <span className="block whitespace-nowrap text-[13px] font-semibold text-[var(--dim)]">recitations</span>
-                <span className="block whitespace-nowrap text-[13px] font-semibold text-[var(--dim)]">today</span>
+                <span className="block whitespace-nowrap text-[13px] font-semibold text-[var(--dim)]">Recitations</span>
+                <span className="block whitespace-nowrap text-[13px] font-semibold text-[var(--dim)]">Today</span>
               </span>
             </div>
 
@@ -1624,7 +1624,7 @@ export function App() {
             {panelButton(
               "video",
               "video",
-              "Full Chalisa video",
+              "Full Chalisa Video",
               "Whole path in one video · Hariharan · T-Series",
             )}
             {panel === "video" && (
@@ -1657,7 +1657,7 @@ export function App() {
             {panelButton(
               "options",
               "sliders",
-              "Reading options",
+              "Reading Options",
               `Arth: ${MEANING_OPTIONS.find((o) => o.value === prefs.meaningLang)?.label ?? ""} · reminder ${prefs.reminderOn ? prefs.reminderTime : "off"}`,
             )}
             {panel === "options" && (
@@ -1924,7 +1924,7 @@ export function App() {
             {panelButton(
               "jaap",
               "mala",
-              "Jaap mala counter",
+              "Jaap Mala Counter",
               jaap.count > 0 || jaap.rounds > 0
                 ? `Today: ${jaap.count} / ${MALA}${jaap.rounds > 0 ? ` · ${jaap.rounds} ${jaap.rounds === 1 ? "mala" : "malas"} done` : ""}`
                 : "Tap for each jaap · 108 = one mala",
@@ -1975,7 +1975,7 @@ export function App() {
                     }}
                     className="mt-2 min-h-10 text-sm font-medium text-[var(--dim)] underline"
                   >
-                    Reset jaap counter
+                    Reset Jaap Counter
                   </button>
                 )}
               </div>
@@ -2036,7 +2036,7 @@ export function App() {
             {panelButton(
               "feedback",
               "chat",
-              "Feedback & suggestions",
+              "Feedback & Suggestions",
               feedback.data && feedback.data.items.length > 0
                 ? `${feedback.data.items.length} ${feedback.data.items.length === 1 ? "suggestion" : "suggestions"} · tell us what else you want`
                 : "Tell us what else you want in this app",
@@ -2243,7 +2243,7 @@ export function App() {
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
               }`}
             >
-              Arth mix
+              Arth Mix
             </button>
             <button
               type="button"
@@ -2262,7 +2262,7 @@ export function App() {
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
               }`}
             >
-              Path only
+              Path Only
             </button>
             </div>
           </div>
