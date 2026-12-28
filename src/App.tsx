@@ -326,10 +326,10 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
   sparkles: (<><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" /><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" /></>),
   trophy: (<><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2z" /></>),
 };
-function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
+function Icon({ name, size = 22, strokeWidth = 1.8 }: { name: IconName; size?: number; strokeWidth?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       {ICON_PATHS[name]}
     </svg>
   );
@@ -1354,7 +1354,7 @@ export function App() {
               >
                 <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-2 whitespace-nowrap">
                   <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
-                    <Icon name="check" size={16} />
+                    <Icon name="check" size={17} strokeWidth={2.8} />
                   </span>
                   Path Done 🙏
                 </span>
