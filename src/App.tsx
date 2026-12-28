@@ -872,7 +872,7 @@ export function App() {
 
       {/* Top bar with hamburger menu */}
       <header className="sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-[42rem] items-center gap-2 px-3 sm:px-5 md:h-16 md:max-w-[52rem] lg:max-w-[84rem] lg:px-5 xl:max-w-[94rem] xl:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-[42rem] items-center gap-2 px-4 sm:px-6 md:h-16 md:max-w-[52rem] lg:max-w-[64rem]">
           <button type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
             className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--surface)] px-3 text-[15px] font-semibold shadow-[var(--card-shadow)] transition-all duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_-12px_rgba(180,83,9,0.45)] active:scale-95 sm:px-4">
             <Icon name="menu" size={20} /> Menu
@@ -951,9 +951,9 @@ export function App() {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-[42rem] px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-16 md:max-w-[52rem] lg:max-w-[84rem] lg:px-5 xl:max-w-[94rem] xl:px-6">
+      <main className="mx-auto w-full max-w-[42rem] px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-16 md:max-w-[52rem] lg:max-w-[64rem]">
         {panel !== null && (
-          <div className="mx-auto w-full max-w-3xl lg:max-w-[62rem]">
+          <div className="w-full">
           <button type="button" onClick={() => openView(null)}
             className="mt-3 flex min-h-12 items-center gap-2 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 text-base font-semibold">
             ← Back to Path
@@ -966,24 +966,61 @@ export function App() {
           <img
             src={hanumanImg}
             alt="Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration"
-            className="h-64 w-full object-cover object-[68%_32%] min-[400px]:h-72 sm:h-96 lg:h-[24rem] lg:object-[72%_30%] xl:h-[26rem]"
+            className="h-64 w-full object-cover object-[68%_32%] min-[400px]:h-72 sm:h-96 lg:h-[23rem] lg:object-[72%_30%]"
           />
           <div aria-hidden="true" className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(58,20,2,0.62)_0%,rgba(58,20,2,0.28)_38%,transparent_62%)] lg:block" />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgba(58,20,2,0.72)_55%,rgba(58,20,2,0.88))] px-4 pb-4 pt-16 text-center sm:pb-5 lg:inset-x-auto lg:left-0 lg:top-0 lg:flex lg:max-w-[34rem] lg:flex-col lg:justify-center lg:bg-none lg:px-10 lg:pb-0 lg:pt-0 lg:text-left xl:px-12">
-            <span className="mb-2 hidden w-fit rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold tracking-wide text-[#ffe9c9] ring-1 ring-white/25 backdrop-blur-sm lg:inline-block">
+          <figcaption className="absolute inset-x-0 bottom-0 flex flex-col items-center bg-[linear-gradient(180deg,transparent,rgba(58,20,2,0.72)_55%,rgba(58,20,2,0.88))] px-4 pb-5 pt-16 text-center sm:pb-6 lg:inset-x-auto lg:left-0 lg:top-0 lg:h-full lg:max-w-[36rem] lg:items-start lg:justify-center lg:bg-none lg:px-10 lg:pb-0 lg:pt-0 lg:text-left">
+            <span className="mb-3 hidden w-fit rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold tracking-wide text-[#ffe9c9] ring-1 ring-white/25 backdrop-blur-sm lg:inline-block">
               Little Heart Studio · Daily Path
             </span>
-            <span lang="hi" className="font-devanagari block text-[clamp(1.65rem,6vw,2.75rem)] leading-snug text-[#fff7ea] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)] lg:text-[3.4rem]">
-              ॥ श्री हनुमान चालीसा ॥
+            <span lang="hi" className="font-devanagari flex items-center justify-center gap-2.5 whitespace-nowrap text-[clamp(1.5rem,6.2vw,2.5rem)] leading-tight text-[#fff7ea] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)] lg:justify-start lg:gap-3 lg:text-[2.85rem]">
+              <span aria-hidden="true" className="text-[0.72em] text-[#f5c26b]">॥</span>
+              श्री हनुमान चालीसा
+              <span aria-hidden="true" className="text-[0.72em] text-[#f5c26b]">॥</span>
             </span>
-            <span className="mt-0.5 block text-[15px] font-medium text-[#ffe9c9] lg:mt-2 lg:text-base">
+            <span aria-hidden="true" className="mt-3 flex w-56 max-w-full items-center gap-2.5 lg:w-64">
+              <span className="h-px flex-1 bg-[linear-gradient(90deg,transparent,#f5c26b)] lg:bg-[linear-gradient(90deg,#f5c26b,rgba(245,194,107,0.25))]" />
+              <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#f5c26b]" />
+              <span className="h-px flex-1 bg-[linear-gradient(90deg,#f5c26b,transparent)]" />
+            </span>
+            <span className="mt-3 block text-[15px] font-medium leading-snug text-[#ffe9c9] lg:text-base">
               By Goswami Tulsidas · Read daily in Hindi, English &amp; Punjabi
             </span>
           </figcaption>
         </figure>
 
+        {/* Quick feature cards */}
+        <nav aria-label="Quick features" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {([
+            { view: "pdf" as Panel, icon: "download" as IconName, label: "Download PDF", sub: "Save the path on your phone" },
+            { view: "video" as Panel, icon: "video" as IconName, label: "Watch Video", sub: "Whole Chalisa in one video" },
+            { view: "jaap" as Panel, icon: "mala" as IconName, label: "Jaap Mala", sub: "108 jaap counter" },
+            { view: "bookmarks" as Panel, icon: "bookmark" as IconName, label: "Bookmarks", sub: bookmarks.length ? `${bookmarks.length} saved verse${bookmarks.length === 1 ? "" : "s"}` : "Your saved verses" },
+          ]).map((card) => (
+            <button
+              key={card.label}
+              type="button"
+              onClick={() => openView(card.view)}
+              aria-label={`${card.label} — ${card.sub}`}
+              className="group relative overflow-hidden rounded-[20px] bg-[var(--surface)] p-4 text-left shadow-[var(--card-shadow)] ring-1 ring-[var(--border)]/70 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_34px_-16px_rgba(180,83,9,0.5)] active:scale-[0.98] sm:p-5"
+            >
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--accent),var(--accent-2))] opacity-80" />
+              <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_8px_18px_-8px_var(--accent)] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110">
+                <Icon name={card.icon} size={21} />
+              </span>
+              <span className="mt-3 flex items-center gap-1 text-[16px] font-bold leading-snug">
+                {card.label}
+                <span aria-hidden="true" className="text-[var(--accent)] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
+                  <Icon name="chevron" size={15} />
+                </span>
+              </span>
+              <span className="mt-0.5 block text-sm leading-snug text-[var(--dim)]">{card.sub}</span>
+            </button>
+          ))}
+        </nav>
+
         {/* Reminder + counter sit with the path below the banner, not beside it */}
-        <div className="mx-auto w-full max-w-3xl lg:max-w-[62rem]">
+        <div className="w-full">
         {/* Daily reminder banner */}
         {showReminder && (
           <div
@@ -1201,7 +1238,7 @@ export function App() {
         <section
           id="features"
           aria-label="Features"
-          className="mx-auto mt-3 w-full max-w-3xl lg:max-w-[62rem] rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
+          className="mt-3 w-full rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
         >
           <div>
             {panelButton(
@@ -1753,7 +1790,7 @@ export function App() {
 
         {panel === null && (<>
         {/* Path toolbar — sticky while reading */}
-        <div className="sticky top-14 z-10 -mx-4 mt-4 bg-[var(--bg)]/95 px-4 pb-2 pt-2 backdrop-blur sm:-mx-6 sm:px-6 md:top-16 lg:mx-auto lg:w-full lg:max-w-[62rem] lg:rounded-b-[24px] lg:px-4">
+        <div className="sticky top-14 z-10 -mx-4 mt-4 bg-[var(--bg)]/95 px-4 pb-2 pt-2 backdrop-blur sm:-mx-6 sm:px-6 md:mx-0 md:top-16 md:w-full md:rounded-b-[24px] md:px-4">
           {/* Reading mode: Full Path | One by One */}
           <div
             role="group"
@@ -1933,7 +1970,7 @@ export function App() {
           <section
             id="focus-card"
             aria-label="Recite one verse at a time"
-            className="mx-auto mt-2 w-full max-w-3xl lg:max-w-[62rem] scroll-mt-[21rem] rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 min-[480px]:scroll-mt-72 sm:p-6 lg:p-8"
+            className="mt-2 w-full scroll-mt-[21rem] rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 min-[480px]:scroll-mt-72 sm:p-6 lg:p-8"
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
             }}
@@ -2053,7 +2090,7 @@ export function App() {
           </section>
         ) : (
           /* Full path list */
-          <section aria-label="Hanuman Chalisa text" className="mx-auto w-full max-w-3xl lg:max-w-[62rem]">
+          <section aria-label="Hanuman Chalisa text" className="w-full">
             {ALL_VERSES.map((entry, i) => {
               const showHeading =
                 i === 0 || ALL_VERSES[i - 1]?.section !== entry.section;
