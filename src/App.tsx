@@ -872,9 +872,9 @@ export function App() {
 
       {/* Top bar with hamburger menu */}
       <header className="sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-[42rem] items-center gap-2 px-3 sm:px-5 md:h-16 md:max-w-[48rem] lg:max-w-[64rem] lg:px-8 xl:max-w-[72rem]">
+        <div className="mx-auto flex h-14 w-full max-w-[42rem] items-center gap-2 px-3 sm:px-5 md:h-16 md:max-w-[52rem] lg:max-w-[84rem] lg:px-5 xl:max-w-[94rem] xl:px-6">
           <button type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--surface)] px-3 text-[15px] font-semibold shadow-[var(--card-shadow)] active:scale-95 transition-transform sm:px-4">
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--surface)] px-3 text-[15px] font-semibold shadow-[var(--card-shadow)] transition-all duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_-12px_rgba(180,83,9,0.45)] active:scale-95 sm:px-4">
             <Icon name="menu" size={20} /> Menu
           </button>
           <button type="button" onClick={() => openView(null)} className="min-w-0 flex-1 truncate text-left text-base font-bold sm:text-[17px] md:text-lg">
@@ -890,7 +890,7 @@ export function App() {
       {/* Slide-in sidebar / drawer */}
       {menuOpen && (
         <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="absolute inset-0 h-full w-full bg-black/40 backdrop-blur-[2px]" />
+          <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="fade-in absolute inset-0 h-full w-full bg-black/40 backdrop-blur-[2px]" />
           <nav aria-label="App menu" className="drawer-in absolute left-0 top-0 flex h-[100dvh] w-[86vw] max-w-[320px] flex-col overflow-y-auto overscroll-contain rounded-r-[28px] bg-[var(--surface)] shadow-2xl sm:max-w-[360px]">
             <div className="shrink-0 border-b border-[var(--border)] bg-[var(--tint)]/60 px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
               <div className="flex items-center gap-3">
@@ -900,11 +900,11 @@ export function App() {
                 <p className="text-sm text-[var(--dim)]">Little Heart Studio</p>
               </div>
               <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)]"><Icon name="close" size={18} /></button>
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] transition-all duration-200 hover:rotate-90 hover:bg-[var(--tint)] active:scale-90"><Icon name="close" size={18} /></button>
               </div>
             </div>
             <ul className="flex-1 shrink-0 space-y-1 p-3">
-              {NAV_ITEMS.map((item) => (
+              {NAV_ITEMS.map((item, i) => (
                 <li key={item.label}>
                   <button type="button" onClick={() => {
                       openView(item.view);
@@ -915,27 +915,45 @@ export function App() {
                       }
                     }}
                     aria-current={panel === item.view && item.label !== "Reminder" && !item.counter ? "page" : undefined}
-                    className={`flex min-h-[60px] w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors ${panel === item.view && item.label !== "Reminder" && !item.counter ? "bg-[var(--tint)]" : "hover:bg-[var(--tint)]/60"}`}>
-                    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent)]"><Icon name={item.icon} size={21} /></span>
+                    style={{ animationDelay: `${60 + i * 45}ms` }}
+                    className={`nav-item-in group relative flex min-h-[60px] w-full items-center gap-3.5 overflow-hidden rounded-2xl px-3 py-2.5 text-left transition-all duration-200 hover:translate-x-1 hover:bg-[var(--tint)] hover:shadow-[0_10px_24px_-14px_rgba(180,83,9,0.55)] active:scale-[0.98] ${panel === item.view && item.label !== "Reminder" && !item.counter ? "bg-[var(--tint)] shadow-[inset_0_0_0_1px_var(--border)]" : ""}`}>
+                    {panel === item.view && item.label !== "Reminder" && !item.counter && (
+                      <span aria-hidden="true" className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-[linear-gradient(180deg,var(--accent),var(--accent-2))]" />
+                    )}
+                    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent)] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110"><Icon name={item.icon} size={21} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[17px] font-semibold">{item.label}</span>
                       <span className="block truncate text-sm text-[var(--dim)]">{item.sub}</span>
                     </span>
-                    <span aria-hidden="true" className="text-[var(--dim)] opacity-50"><Icon name="chevron" size={18} /></span>
+                    <span aria-hidden="true" className="text-[var(--accent)] opacity-40 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100"><Icon name="chevron" size={18} /></span>
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="m-3 shrink-0 rounded-2xl bg-[var(--tint)] p-4 text-center text-sm text-[var(--dim)]">
-              <span className="font-devanagari text-base text-[var(--maroon)]">जय श्री राम</span><br />Streak: {streakDays} {streakDays === 1 ? "day" : "days"} · Total: {totalCount}
-            </p>
+            <div className="m-3 shrink-0 rounded-2xl bg-[var(--tint)] p-4 text-center">
+              <p className="font-devanagari text-base text-[var(--maroon)]">जय श्री राम</p>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl bg-[var(--surface)]/80 px-1 py-2">
+                  <p className="text-lg font-bold leading-none text-[var(--accent)]">{todayCount}</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">Today</p>
+                </div>
+                <div className="rounded-xl bg-[var(--surface)]/80 px-1 py-2">
+                  <p className="text-lg font-bold leading-none text-[var(--accent)]">{streakDays}</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">{streakDays === 1 ? "Day streak" : "Days streak"}</p>
+                </div>
+                <div className="rounded-xl bg-[var(--surface)]/80 px-1 py-2">
+                  <p className="text-lg font-bold leading-none text-[var(--accent)]">{totalCount}</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">Total</p>
+                </div>
+              </div>
+            </div>
           </nav>
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-[42rem] px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-16 md:max-w-[48rem] lg:max-w-[64rem] lg:px-8 xl:max-w-[72rem]">
+      <main className="mx-auto w-full max-w-[42rem] px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-16 md:max-w-[52rem] lg:max-w-[84rem] lg:px-5 xl:max-w-[94rem] xl:px-6">
         {panel !== null && (
-          <div className="mx-auto w-full max-w-3xl">
+          <div className="mx-auto w-full max-w-3xl lg:max-w-[62rem]">
           <button type="button" onClick={() => openView(null)}
             className="mt-3 flex min-h-12 items-center gap-2 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 text-base font-semibold">
             ← Back to Path
@@ -948,20 +966,24 @@ export function App() {
           <img
             src={hanumanImg}
             alt="Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration"
-            className="h-64 w-full object-cover object-[68%_32%] min-[400px]:h-72 sm:h-96 lg:h-[28rem] xl:h-[30rem]"
+            className="h-64 w-full object-cover object-[68%_32%] min-[400px]:h-72 sm:h-96 lg:h-[24rem] lg:object-[72%_30%] xl:h-[26rem]"
           />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgba(58,20,2,0.72)_55%,rgba(58,20,2,0.88))] px-4 pb-4 pt-16 text-center sm:pb-5">
-            <span lang="hi" className="font-devanagari block text-[clamp(1.65rem,6vw,2.75rem)] leading-snug text-[#fff7ea] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]">
+          <div aria-hidden="true" className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(58,20,2,0.62)_0%,rgba(58,20,2,0.28)_38%,transparent_62%)] lg:block" />
+          <figcaption className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgba(58,20,2,0.72)_55%,rgba(58,20,2,0.88))] px-4 pb-4 pt-16 text-center sm:pb-5 lg:inset-x-auto lg:left-0 lg:top-0 lg:flex lg:max-w-[34rem] lg:flex-col lg:justify-center lg:bg-none lg:px-10 lg:pb-0 lg:pt-0 lg:text-left xl:px-12">
+            <span className="mb-2 hidden w-fit rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold tracking-wide text-[#ffe9c9] ring-1 ring-white/25 backdrop-blur-sm lg:inline-block">
+              Little Heart Studio · Daily Path
+            </span>
+            <span lang="hi" className="font-devanagari block text-[clamp(1.65rem,6vw,2.75rem)] leading-snug text-[#fff7ea] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)] lg:text-[3.4rem]">
               ॥ श्री हनुमान चालीसा ॥
             </span>
-            <span className="mt-0.5 block text-[15px] font-medium text-[#ffe9c9]">
-              By Goswami Tulsidas · Little Heart Studio
+            <span className="mt-0.5 block text-[15px] font-medium text-[#ffe9c9] lg:mt-2 lg:text-base">
+              By Goswami Tulsidas · Read daily in Hindi, English &amp; Punjabi
             </span>
           </figcaption>
         </figure>
 
         {/* Reminder + counter sit with the path below the banner, not beside it */}
-        <div className="mx-auto w-full max-w-3xl">
+        <div className="mx-auto w-full max-w-3xl lg:max-w-[62rem]">
         {/* Daily reminder banner */}
         {showReminder && (
           <div
@@ -1179,7 +1201,7 @@ export function App() {
         <section
           id="features"
           aria-label="Features"
-          className="mx-auto mt-3 w-full max-w-3xl rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
+          className="mx-auto mt-3 w-full max-w-3xl lg:max-w-[62rem] rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
         >
           <div>
             {panelButton(
@@ -1731,7 +1753,7 @@ export function App() {
 
         {panel === null && (<>
         {/* Path toolbar — sticky while reading */}
-        <div className="sticky top-14 z-10 -mx-4 mt-4 bg-[var(--bg)]/95 px-4 pb-2 pt-2 backdrop-blur sm:-mx-6 sm:px-6 md:top-16 lg:mx-auto lg:w-full lg:max-w-3xl lg:rounded-b-[24px] lg:px-4">
+        <div className="sticky top-14 z-10 -mx-4 mt-4 bg-[var(--bg)]/95 px-4 pb-2 pt-2 backdrop-blur sm:-mx-6 sm:px-6 md:top-16 lg:mx-auto lg:w-full lg:max-w-[62rem] lg:rounded-b-[24px] lg:px-4">
           {/* Reading mode: Full Path | One by One */}
           <div
             role="group"
@@ -1911,7 +1933,7 @@ export function App() {
           <section
             id="focus-card"
             aria-label="Recite one verse at a time"
-            className="mx-auto mt-2 w-full max-w-3xl scroll-mt-[21rem] rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 min-[480px]:scroll-mt-72 sm:p-6 lg:p-8"
+            className="mx-auto mt-2 w-full max-w-3xl lg:max-w-[62rem] scroll-mt-[21rem] rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 min-[480px]:scroll-mt-72 sm:p-6 lg:p-8"
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
             }}
@@ -2031,7 +2053,7 @@ export function App() {
           </section>
         ) : (
           /* Full path list */
-          <section aria-label="Hanuman Chalisa text" className="mx-auto w-full max-w-3xl">
+          <section aria-label="Hanuman Chalisa text" className="mx-auto w-full max-w-3xl lg:max-w-[62rem]">
             {ALL_VERSES.map((entry, i) => {
               const showHeading =
                 i === 0 || ALL_VERSES[i - 1]?.section !== entry.section;
