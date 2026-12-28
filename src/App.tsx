@@ -1216,9 +1216,6 @@ export function App() {
               <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#f5c26b]" />
               <span className="h-px flex-1 bg-[linear-gradient(90deg,#f5c26b,transparent)]" />
             </span>
-            <span className="mt-3 block text-[15px] font-medium leading-snug text-[#ffe9c9] lg:text-base">
-              By Goswami Tulsidas · Read daily in Hindi, English &amp; Punjabi
-            </span>
           </figcaption>
         </figure>
 
