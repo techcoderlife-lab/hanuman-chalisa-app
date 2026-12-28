@@ -1297,46 +1297,50 @@ export function App() {
           style={{ animationDelay: "380ms" }}
           className="rise-in relative mt-3 scroll-mt-24 overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5"
         >
-          {/* Title */}
-          <div className="relative flex items-center gap-3">
-            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_10px_22px_-10px_var(--accent)]">
-              <Icon name="mala" size={22} />
-            </span>
-            <div className="min-w-0">
-              <h2 className="whitespace-nowrap text-xl font-extrabold leading-tight tracking-tight text-[var(--maroon)]">
-                Your Counter
-              </h2>
-              <p className="whitespace-nowrap text-[13px] leading-snug text-[var(--dim)]">
-                Count every completed path 🙏
-              </p>
+          {/* Header row: title on the left, today's count + complete
+              button on the opposite (right) side. On mobile the button
+              drops to its own full-width row under title + count. */}
+          <div className="relative grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-3 sm:grid-cols-[1fr_auto_auto] sm:gap-x-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_10px_22px_-10px_var(--accent)]">
+                <Icon name="mala" size={22} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="whitespace-nowrap text-xl font-extrabold leading-tight tracking-tight text-[var(--maroon)]">
+                  Your Counter
+                </h2>
+                <p className="hidden whitespace-nowrap text-[13px] leading-snug text-[var(--dim)] min-[420px]:block">
+                  Count every completed path 🙏
+                </p>
+              </div>
             </div>
-          </div>
 
-          {/* Today's count — clean and simple, no ring */}
-          <div className="relative mt-3 text-center">
-            <div className="relative inline-flex items-baseline justify-center gap-2" role="img" aria-label={`${todayCount} recitations today, goal ${prefs.dailyGoal}`}>
+            {/* Today's count — opposite the title */}
+            <div className="relative flex items-center gap-2 justify-self-end" role="img" aria-label={`${todayCount} recitations today, goal ${prefs.dailyGoal}`}>
               {stats.isPending ? (
-                <span className="text-5xl font-extrabold leading-none text-[var(--accent)]">–</span>
+                <span className="text-4xl font-extrabold leading-none text-[var(--accent)] sm:text-5xl">–</span>
               ) : (
-                <AnimatedNumber value={todayCount} className="text-5xl font-extrabold leading-none text-[var(--accent-2)]" />
+                <AnimatedNumber value={todayCount} className="text-4xl font-extrabold leading-none text-[var(--accent-2)] sm:text-5xl" />
               )}
               {celebrate > 0 && (
-                <span key={celebrate} aria-hidden="true" className="float-plus pointer-events-none absolute -right-10 -top-1 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-2 py-0.5 text-sm font-extrabold text-[var(--on-accent)] shadow-lg">
+                <span key={celebrate} aria-hidden="true" className="float-plus pointer-events-none absolute -top-2 left-6 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-2 py-0.5 text-sm font-extrabold text-[var(--on-accent)] shadow-lg">
                   +1
                 </span>
               )}
-              <span className="whitespace-nowrap text-sm font-semibold text-[var(--dim)]">
-                recitations today
+              <span className="leading-tight">
+                <span className="block whitespace-nowrap text-[13px] font-semibold text-[var(--dim)]">recitations</span>
+                <span className="block whitespace-nowrap text-[13px] font-semibold text-[var(--dim)]">today</span>
               </span>
             </div>
+
             <button
               type="button"
               onClick={() => handleAdjust(1)}
               disabled={adjust.isPending || stats.isPending}
-              className="complete-btn group relative mx-auto mt-3 block min-h-12 w-full max-w-md overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-4 py-2.5 text-[15px] font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-12px_var(--accent)] active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:text-base"
+              className="complete-btn group relative col-span-2 min-h-12 w-full overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-5 py-2.5 text-[15px] font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-12px_var(--accent)] active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:col-span-1 sm:w-auto sm:text-base"
             >
               <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-2 whitespace-nowrap">
-                <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
+                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
                   <Icon name="check" size={16} />
                 </span>
                 Completed one recitation 🙏
