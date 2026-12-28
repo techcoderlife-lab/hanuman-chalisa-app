@@ -241,7 +241,7 @@ function loadBookmarks(): number[] {
 }
 
 
-type IconName = "book" | "download" | "video" | "mala" | "bookmark" | "sliders" | "bell" | "chat" | "menu" | "close" | "chevron";
+type IconName = "book" | "download" | "video" | "mala" | "bookmark" | "sliders" | "bell" | "chat" | "menu" | "close" | "chevron" | "chevronDown" | "chevronLeft" | "chevronRight" | "volume" | "check" | "share" | "list" | "card" | "play" | "pause" | "restart";
 const ICON_PATHS: Record<IconName, ReactNode> = {
   book: (<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>),
   download: (<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>),
@@ -254,6 +254,17 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
   menu: (<><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="14" y2="17" /></>),
   close: (<><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>),
   chevron: (<><polyline points="9 18 15 12 9 6" /></>),
+  chevronDown: (<><polyline points="6 9 12 15 18 9" /></>),
+  chevronLeft: (<><polyline points="15 18 9 12 15 6" /></>),
+  chevronRight: (<><polyline points="9 18 15 12 9 6" /></>),
+  volume: (<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></>),
+  check: (<><polyline points="20 6 9 17 4 12" /></>),
+  share: (<><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></>),
+  list: (<><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></>),
+  card: (<><rect x="3" y="5" width="18" height="14" rx="3" /><line x1="3" y1="10" x2="21" y2="10" /></>),
+  play: (<><polygon points="6 3 20 12 6 21 6 3" /></>),
+  pause: (<><line x1="8" y1="5" x2="8" y2="19" /><line x1="16" y1="5" x2="16" y2="19" /></>),
+  restart: (<><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></>),
 };
 function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   return (
@@ -279,6 +290,7 @@ export function App() {
     window.scrollTo({ top: 0 });
   };
   const [showHistory, setShowHistory] = useState(false);
+  const [versePickerOpen, setVersePickerOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [current, setCurrent] = useState(0); // index into ALL_VERSES
   const [focusMode, setFocusMode] = useState(false);
@@ -1185,49 +1197,51 @@ export function App() {
                   script and arth you want in the file — it starts from your
                   current reading settings.
                 </p>
-                <div>
-                  <label
-                    htmlFor="pdf-script"
-                    className="text-[15px] font-medium text-[var(--dim)]"
-                  >
-                    Path script in the PDF
-                  </label>
-                  <select
-                    id="pdf-script"
-                    value={pdfScript}
-                    onChange={(e) =>
-                      setPdfScript(e.target.value as ScriptMode)
-                    }
-                    className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
-                  >
+                <div className="rounded-3xl bg-[linear-gradient(135deg,var(--tint),transparent)] p-4">
+                  <p className="text-[15px] font-semibold">Path script in the PDF</p>
+                  <div role="group" aria-label="Path script in the PDF" className="mt-2.5 grid grid-cols-3 gap-2">
                     {PDF_SCRIPT_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={pdfScript === option.value}
+                        onClick={() => setPdfScript(option.value)}
+                        className={`min-h-12 rounded-2xl px-2 py-2.5 text-sm font-semibold leading-snug transition-all active:scale-[0.98] ${
+                          pdfScript === option.value
+                            ? "bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_8px_18px_-8px_var(--accent)]"
+                            : "bg-[var(--surface)] text-[var(--dim)] shadow-sm"
+                        }`}
+                      >
+                        {option.value === "hi" ? "हिंदी" : option.value === "en" ? "English" : "Both"}
+                        <span className={`block text-[11px] font-medium ${pdfScript === option.value ? "opacity-85" : "opacity-75"}`}>
+                          {option.value === "hi" ? "Devanagari" : option.value === "en" ? "English letters" : "Hindi + English"}
+                        </span>
+                      </button>
                     ))}
-                  </select>
+                  </div>
                 </div>
-                <div>
-                  <label
-                    htmlFor="pdf-arth"
-                    className="text-[15px] font-medium text-[var(--dim)]"
-                  >
-                    Arth (meaning) in the PDF
-                  </label>
-                  <select
-                    id="pdf-arth"
-                    value={pdfArth}
-                    onChange={(e) =>
-                      setPdfArth(e.target.value as MeaningLang)
-                    }
-                    className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
-                  >
+                <div className="rounded-3xl bg-[linear-gradient(135deg,var(--tint),transparent)] p-4">
+                  <p className="text-[15px] font-semibold">Arth (meaning) in the PDF</p>
+                  <div role="group" aria-label="Arth in the PDF" className="mt-2.5 space-y-2">
                     {PDF_ARTH_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={pdfArth === option.value}
+                        onClick={() => setPdfArth(option.value)}
+                        className={`flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-[15px] font-medium transition-all active:scale-[0.99] ${
+                          pdfArth === option.value
+                            ? "bg-[var(--surface)] text-[var(--text)] shadow-[var(--card-shadow)] ring-2 ring-[var(--accent)]"
+                            : "bg-[var(--surface)]/70 text-[var(--dim)]"
+                        }`}
+                      >
+                        <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${pdfArth === option.value ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--tint)] text-transparent"}`}>
+                          <Icon name="check" size={14} />
+                        </span>
                         {option.label}
-                      </option>
+                      </button>
                     ))}
-                  </select>
+                  </div>
                 </div>
                 {pdfError && (
                   <p role="alert" className="text-base text-[var(--maroon)]">
@@ -1249,7 +1263,7 @@ export function App() {
                   disabled={pdfBusy}
                   className="min-h-12 w-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3.5 text-[17px] font-semibold text-[var(--on-accent)] disabled:opacity-60"
                 >
-                  {pdfBusy ? "Making your PDF…" : "⬇ Download PDF"}
+                  <span className="inline-flex items-center gap-2"><Icon name="download" size={20} />{pdfBusy ? "Making your PDF…" : "Download PDF"}</span>
                 </button>
                 <button
                   type="button"
@@ -1258,7 +1272,7 @@ export function App() {
                   disabled={pdfBusy}
                   className="min-h-12 w-full rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--bg)] px-4 py-3 text-base font-semibold text-[var(--accent)] disabled:opacity-60"
                 >
-                  Share PDF (WhatsApp, etc.)
+<span className="inline-flex items-center gap-2"><Icon name="share" size={19} />Share PDF (WhatsApp, etc.)</span>
                 </button>
                 <p className="text-sm leading-relaxed text-[var(--dim)]">
                   The PDF is made on your phone — no internet needed. It
@@ -1311,30 +1325,28 @@ export function App() {
             {panel === "options" && (
               <div className="space-y-5 px-4 pb-5">
                 <div>
-                  <label
-                    htmlFor="arth-lang"
-                    className="text-[15px] font-medium text-[var(--dim)]"
-                  >
-                    Arth (meaning) language
-                  </label>
-                  <select
-                    id="arth-lang"
-                    value={prefs.meaningLang}
-                    onChange={(e) =>
-                      setPrefs((p) => ({
-                        ...p,
-                        meaningLang: e.target.value as MeaningLang,
-                      }))
-                    }
-                    className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
-                  >
+                  <p className="text-[15px] font-semibold">Arth (meaning) language</p>
+                  <div role="group" aria-label="Arth language" className="mt-2.5 space-y-2">
                     {MEANING_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={prefs.meaningLang === option.value}
+                        onClick={() => setPrefs((p) => ({ ...p, meaningLang: option.value }))}
+                        className={`flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-[15px] font-medium transition-all active:scale-[0.99] ${
+                          prefs.meaningLang === option.value
+                            ? "bg-[var(--tint)] text-[var(--text)] ring-2 ring-[var(--accent)]"
+                            : "bg-[var(--bg)] text-[var(--dim)]"
+                        }`}
+                      >
+                        <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${prefs.meaningLang === option.value ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--tint)] text-transparent"}`}>
+                          <Icon name="check" size={14} />
+                        </span>
                         {option.label}
-                      </option>
+                      </button>
                     ))}
-                  </select>
-                  <p className="mt-1.5 text-sm text-[var(--dim)]">
+                  </div>
+                  <p className="mt-2 text-sm text-[var(--dim)]">
                     {prefs.meaningLang === "off"
                       ? "Path only — no arth, so you can recite straight through."
                       : prefs.meaningLang === "hi-en"
@@ -1407,27 +1419,24 @@ export function App() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="scroll-speed"
-                    className="text-[15px] font-medium text-[var(--dim)]"
-                  >
-                    Auto-scroll speed
-                  </label>
-                  <select
-                    id="scroll-speed"
-                    value={prefs.scrollSpeed}
-                    onChange={(e) =>
-                      setPrefs((p) => ({
-                        ...p,
-                        scrollSpeed: Number(e.target.value),
-                      }))
-                    }
-                    className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
-                  >
-                    <option value={0}>Slow</option>
-                    <option value={1}>Medium</option>
-                    <option value={2}>Fast</option>
-                  </select>
+                  <p className="text-[15px] font-semibold">Auto-scroll speed</p>
+                  <div role="group" aria-label="Auto-scroll speed" className="mt-2 grid grid-cols-3 gap-1 rounded-full bg-[var(--tint)] p-1">
+                    {["Slow", "Medium", "Fast"].map((label, i) => (
+                      <button
+                        key={label}
+                        type="button"
+                        aria-pressed={prefs.scrollSpeed === i}
+                        onClick={() => setPrefs((p) => ({ ...p, scrollSpeed: i }))}
+                        className={`min-h-11 rounded-full px-2 py-2 text-sm font-semibold transition-colors ${
+                          prefs.scrollSpeed === i
+                            ? "bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_6px_14px_-6px_var(--accent)]"
+                            : "text-[var(--dim)]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div id="reminder-section" className="scroll-mt-20 border-t border-[var(--border)] pt-4">
@@ -1725,50 +1734,72 @@ export function App() {
         {panel === null && (<>
         {/* Path toolbar — sticky while reading */}
         <div className="sticky top-14 z-10 -mx-4 mt-4 bg-[var(--bg)] px-4 pb-2 pt-2">
-          <div className="flex items-center gap-2">
-            <label className="sr-only" htmlFor="jump-verse">
-              Jump to verse
-            </label>
-            <select
-              id="jump-verse"
-              value={current}
-              onChange={(e) => {
-                const index = Number(e.target.value);
-                goToVerse(index, !focusMode);
-              }}
-              className="min-h-12 min-w-0 flex-1 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-3 py-2 text-base font-medium text-[var(--text)]"
-            >
-              {ALL_VERSES.map((entry, i) => (
-                <option key={i} value={i}>
-                  {verseTitle(entry.verse)} ({i + 1}/{ALL_VERSES.length})
-                  {bookmarks.includes(i) ? " ★" : ""}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              aria-pressed={focusMode}
-              onClick={() => {
-                setAutoScroll(false);
-                setPanel(null);
-                setFocusMode(!focusMode);
-                if (!focusMode) {
-                  requestAnimationFrame(() => {
-                    document
-                      .getElementById("focus-card")
-                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  });
-                }
-              }}
-              className={`min-h-11 shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                focusMode
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
-                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
-              }`}
-            >
-              {focusMode ? "☰ Full path" : "▶ One by one"}
-            </button>
+          {/* Reading mode: Full Path | One by One */}
+          <div
+            role="group"
+            aria-label="Reading mode"
+            className="relative grid grid-cols-2 rounded-full bg-[var(--tint)] p-1"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_6px_16px_-6px_var(--accent)] transition-transform duration-300 ease-out"
+              style={{ transform: focusMode ? "translateX(100%)" : "translateX(0)" }}
+            />
+            {([
+              { focus: false, icon: "list" as IconName, label: "Full Path", sub: "Scroll all verses" },
+              { focus: true, icon: "card" as IconName, label: "One by One", sub: "One verse at a time" },
+            ]).map((mode) => (
+              <button
+                key={mode.label}
+                type="button"
+                aria-pressed={focusMode === mode.focus}
+                onClick={() => {
+                  if (focusMode === mode.focus) return;
+                  setAutoScroll(false);
+                  setPanel(null);
+                  setFocusMode(mode.focus);
+                  if (mode.focus) {
+                    requestAnimationFrame(() => {
+                      document
+                        .getElementById("focus-card")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
+                  }
+                }}
+                className={`relative z-10 flex min-h-12 items-center justify-center gap-2 rounded-full px-3 py-2 transition-colors ${
+                  focusMode === mode.focus ? "text-[var(--on-accent)]" : "text-[var(--dim)]"
+                }`}
+              >
+                <Icon name={mode.icon} size={19} />
+                <span className="text-left leading-tight">
+                  <span className="block text-[15px] font-bold">{mode.label}</span>
+                  <span className={`block text-[11px] font-medium ${focusMode === mode.focus ? "opacity-85" : "opacity-75"}`}>{mode.sub}</span>
+                </span>
+              </button>
+            ))}
           </div>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={versePickerOpen}
+            onClick={() => setVersePickerOpen(true)}
+            className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-[var(--surface)] px-4 py-2.5 text-left shadow-[var(--card-shadow)] transition-transform active:scale-[0.99]"
+          >
+            <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full bg-[var(--maroon)] px-1 text-sm font-bold text-[#fff7ea]">
+              {badgeText(currentEntry.verse)}
+            </span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-base font-semibold text-[var(--text)]">
+                {verseTitle(currentEntry.verse)}
+              </span>
+              <span className="block text-[13px] text-[var(--dim)]">
+                Verse {current + 1} of {ALL_VERSES.length} · tap to jump to any verse
+              </span>
+            </span>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-[var(--accent)]">
+              <Icon name="chevronDown" size={18} />
+            </span>
+          </button>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <div
               role="group"
@@ -1857,7 +1888,7 @@ export function App() {
                 }}
                 className="min-h-10 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-3 py-1 text-[13px] font-semibold text-[var(--text)] disabled:opacity-40"
               >
-                ↺ Start again
+<span className="inline-flex items-center gap-1.5"><Icon name="restart" size={15} />Start again</span>
               </button>
               {!focusMode && (
                 <button
@@ -1870,7 +1901,7 @@ export function App() {
                       : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                   }`}
                 >
-                  {autoScroll ? "⏸ Stop scroll" : "▶ Auto-scroll"}
+                  <span className="inline-flex items-center gap-1.5"><Icon name={autoScroll ? "pause" : "play"} size={14} />{autoScroll ? "Stop scroll" : "Auto-scroll"}</span>
                 </button>
               )}
             </span>
@@ -1906,7 +1937,13 @@ export function App() {
               </p>
               <span className="absolute right-0 top-0">{bookmarkButton(current)}</span>
             </div>
-            <div className="py-6 text-center">{verseBody(currentEntry.verse, true)}</div>
+            <div key={current} className="verse-in py-6 text-center">{verseBody(currentEntry.verse, true)}</div>
+            <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-[var(--border)]">
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--gold),var(--accent))] transition-all duration-300" style={{ width: `${progressPct}%` }} />
+            </div>
+            <p className="pb-4 text-center text-[13px] font-medium text-[var(--dim)]">
+              {current + 1} of {ALL_VERSES.length} · {Math.round(progressPct)}% of the path
+            </p>
 
             <div className="pb-5 text-center">
               <button
@@ -1919,7 +1956,7 @@ export function App() {
                     : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                 }`}
               >
-                {speaking ? "⏹ Stop listening" : "🔊 Listen to this verse"}
+                <span className="inline-flex items-center gap-2"><Icon name={speaking ? "pause" : "volume"} size={18} />{speaking ? "Stop listening" : "Listen to this verse"}</span>
               </button>
             </div>
 
@@ -1956,17 +1993,17 @@ export function App() {
                 type="button"
                 onClick={() => goToVerse(current - 1)}
                 disabled={current === 0}
-                className="min-h-12 flex-1 rounded-2xl border border-transparent bg-[var(--tint)] px-4 py-3 text-base font-medium disabled:opacity-40"
+                className="flex min-h-14 flex-1 items-center justify-center gap-1.5 rounded-full border border-transparent bg-[var(--tint)] px-4 py-3 text-base font-semibold disabled:opacity-40"
               >
-                ← Previous
+                <Icon name="chevronLeft" size={20} /> Previous
               </button>
               {current < ALL_VERSES.length - 1 ? (
                 <button
                   type="button"
                   onClick={() => goToVerse(current + 1)}
-                  className="min-h-12 flex-1 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)]"
+                  className="flex min-h-14 flex-[1.4] items-center justify-center gap-1.5 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_10px_24px_-8px_var(--accent)] px-4 py-3 text-base font-bold text-[var(--on-accent)] transition-transform active:scale-[0.98]"
                 >
-                  Next →
+                  Next <Icon name="chevronRight" size={20} />
                 </button>
               ) : (
                 <button
@@ -1976,9 +2013,9 @@ export function App() {
                     goToVerse(0);
                   }}
                   disabled={adjust.isPending}
-                  className="min-h-12 flex-1 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                  className="flex min-h-14 flex-[1.4] items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_10px_24px_-8px_var(--accent)] px-4 py-3 text-base font-bold text-[var(--on-accent)] disabled:opacity-60"
                 >
-                  Complete 🙏
+                  <Icon name="check" size={20} /> Complete path 🙏
                 </button>
               )}
             </div>
@@ -2004,23 +2041,22 @@ export function App() {
               return (
                 <div key={i}>
                   {showHeading && (
-                    <h2 className="pt-5 text-center">
-                      <span
-                        lang="hi"
-                        className="font-devanagari text-xl text-[var(--maroon)]"
-                      >
+                    <h2 className="flex items-center gap-3 pb-1 pt-7" aria-label={entry.section}>
+                      <span aria-hidden="true" className="h-px flex-1 bg-[linear-gradient(90deg,transparent,var(--gold))]" />
+                      <span lang="hi" className="font-devanagari rounded-full bg-[var(--tint)] px-4 py-1 text-lg font-semibold text-[var(--maroon)]">
                         {entry.section}
                       </span>
+                      <span aria-hidden="true" className="h-px flex-1 bg-[linear-gradient(90deg,var(--gold),transparent)]" />
                     </h2>
                   )}
                   <article
                     id={`verse-${i}`}
                     onClick={() => setCurrent(i)}
-                    className={`cursor-pointer rounded-[var(--radius)] px-3 py-4 transition-colors ${
+                    className={`mb-2.5 cursor-pointer rounded-[var(--radius)] px-4 py-4 transition-all ${
                       isCurrent
-                        ? "bg-[var(--surface)] shadow-sm ring-2 ring-[var(--accent)]"
-                        : ""
-                    } ${i > 0 && !showHeading ? "border-t border-[var(--border)]" : ""}`}
+                        ? "bg-[var(--surface)] shadow-[var(--card-shadow)] ring-2 ring-[var(--accent)]"
+                        : "bg-[var(--surface)]/60 hover:bg-[var(--surface)]"
+                    }`}
                   >
                     <div className="flex gap-3">
                       <button
@@ -2059,7 +2095,7 @@ export function App() {
                 onClick={openPdfPanel}
                 className="min-h-12 w-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)]"
               >
-                ⬇ Download this path as PDF
+<span className="inline-flex items-center gap-2"><Icon name="download" size={20} />Download this path as PDF</span>
               </button>
               <p className="pt-2 text-sm text-[var(--dim)]">
                 Keep it on your phone and read anytime, even offline.
@@ -2075,6 +2111,70 @@ export function App() {
         )}
         </>)}
       </main>
+
+      {versePickerOpen && (
+        <div className="fixed inset-0 z-30" role="dialog" aria-modal="true" aria-label="Jump to a verse">
+          <button
+            type="button"
+            aria-label="Close verse picker"
+            onClick={() => setVersePickerOpen(false)}
+            className="fade-in absolute inset-0 h-full w-full bg-black/45 backdrop-blur-[2px]"
+          />
+          <div className="sheet-in absolute inset-x-0 bottom-0 mx-auto max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-[var(--surface)] px-5 pb-8 pt-3 shadow-2xl">
+            <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[var(--border)]" />
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold">Jump to a verse</h2>
+                <p className="text-sm text-[var(--dim)]">Doha, chaupai or the closing doha</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setVersePickerOpen(false)}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-[var(--text)]"
+              >
+                <Icon name="close" size={19} />
+              </button>
+            </div>
+            {(["॥ दोहा ॥", "॥ चौपाई ॥"] as const).map((section, si) => (
+              <div key={section} className="mt-5">
+                <p lang="hi" className="font-devanagari text-base font-semibold text-[var(--maroon)]">
+                  {si === 0 ? "॥ दोहा ॥ · Opening & closing" : "॥ चौपाई ॥ · 40 chaupais"}
+                </p>
+                <div className="mt-2.5 grid grid-cols-5 gap-2">
+                  {ALL_VERSES.map((entry, i) =>
+                    entry.section === section ? (
+                      <button
+                        key={i}
+                        type="button"
+                        aria-label={`Go to ${verseTitle(entry.verse)}`}
+                        aria-current={i === current ? "true" : undefined}
+                        onClick={() => {
+                          setVersePickerOpen(false);
+                          goToVerse(i, !focusMode);
+                        }}
+                        className={`relative flex min-h-12 flex-col items-center justify-center rounded-2xl px-1 py-2 transition-transform active:scale-95 ${
+                          i === current
+                            ? "bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_8px_18px_-8px_var(--accent)]"
+                            : "bg-[var(--tint)] text-[var(--text)]"
+                        }`}
+                      >
+                        <span className="text-[15px] font-bold leading-none">{badgeText(entry.verse)}</span>
+                        <span className={`mt-1 text-[10px] font-medium leading-none ${i === current ? "opacity-85" : "text-[var(--dim)]"}`}>
+                          {i + 1}/{ALL_VERSES.length}
+                        </span>
+                        {bookmarks.includes(i) && (
+                          <span aria-hidden="true" className="absolute right-1 top-0.5 text-[10px] text-[var(--gold)]">★</span>
+                        )}
+                      </button>
+                    ) : null,
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {celebrate > 0 && (
         <div

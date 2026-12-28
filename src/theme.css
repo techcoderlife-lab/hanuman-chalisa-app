@@ -60,7 +60,8 @@ body {
     radial-gradient(120% 60% at 50% -10%, rgba(245, 158, 11, 0.20), transparent 60%),
     linear-gradient(180deg, #fff3df 0%, var(--bg) 320px);
   background-attachment: fixed;
-  font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: Inter, ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
 }
 @media (prefers-color-scheme: dark) {
@@ -73,7 +74,8 @@ body {
 }
 
 .font-devanagari {
-  font-family: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
+  font-family: "Tiro Devanagari Hindi", "Noto Sans Devanagari", "Noto Serif Devanagari", serif;
+  line-height: 1.9;
 }
 
 .font-gurmukhi {
@@ -115,3 +117,31 @@ body {
 .drawer-in { animation: drawer-in 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
 @keyframes drawer-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .drawer-in { animation: none; } }
+
+/* Modern dropdowns: hide the native arrow, show a designed chevron */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ea7a0c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 18px;
+  padding-right: 2.9rem !important;
+  font-family: inherit;
+  font-weight: 550;
+}
+
+/* Verse card transition in one-by-one mode */
+.verse-in { animation: verse-in 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+@keyframes verse-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* Bottom sheet for the verse picker */
+.sheet-in { animation: sheet-in 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.fade-in { animation: fade-in 0.2s ease-out; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .verse-in, .sheet-in, .fade-in { animation: none; }
+}
