@@ -171,18 +171,7 @@ select {
 }
 @media (prefers-reduced-motion: reduce) { .nav-item-in { animation: none; } }
 
-/* ---- Animated recitation counter ---- */
-.counter-title {
-  background: linear-gradient(92deg, var(--accent-2), var(--accent) 55%, var(--gold));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.counter-badge { animation: badge-breathe 3.2s ease-in-out infinite; }
-@keyframes badge-breathe {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  50% { transform: scale(1.06) rotate(-3deg); }
-}
+/* ---- Recitation counter (simple) ---- */
 .count-pop { animation: count-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes count-pop {
   0% { transform: scale(0.72); }
@@ -238,7 +227,7 @@ select {
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .counter-badge, .count-pop, .float-plus, .btn-label-pop,
+  .count-pop, .float-plus, .btn-label-pop,
   .goal-bubble[aria-pressed="true"], .goal-progress, .goal-celebrate {
     animation: none;
   }

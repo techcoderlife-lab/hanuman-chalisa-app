@@ -1216,6 +1216,9 @@ export function App() {
               <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#f5c26b]" />
               <span className="h-px flex-1 bg-[linear-gradient(90deg,#f5c26b,transparent)]" />
             </span>
+            <span lang="hi" className="font-devanagari mt-2.5 text-center text-[clamp(1.05rem,4.5vw,1.35rem)] font-semibold leading-snug text-[#ffe9c9] [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] lg:text-left">
+              जय श्री राम 🙏
+            </span>
           </figcaption>
         </figure>
 
@@ -1287,128 +1290,102 @@ export function App() {
           </div>
         )}
 
-        {/* Daily counter — animated, details always open */}
+        {/* Daily counter — clean and simple, details always open */}
         <section
           id="recitation-counter"
           aria-label="Daily recitation counter"
           style={{ animationDelay: "380ms" }}
-          className="rise-in relative mt-4 scroll-mt-24 overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)] sm:p-7"
+          className="rise-in relative mt-4 scroll-mt-24 overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)] sm:p-6"
         >
-          <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.22),transparent_70%)]" />
           {/* Title */}
-          <div className="relative flex flex-wrap items-center gap-3">
-            <span aria-hidden="true" className="counter-badge flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_10px_22px_-10px_var(--accent)]">
-              <Icon name="mala" size={26} />
+          <div className="relative flex items-center gap-3">
+            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_10px_22px_-10px_var(--accent)]">
+              <Icon name="mala" size={24} />
             </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="counter-title text-[26px] font-extrabold leading-tight tracking-tight sm:text-3xl">
+            <div className="min-w-0">
+              <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-[var(--maroon)]">
                 Your Counter
               </h2>
-              <p className="text-sm text-[var(--dim)] sm:text-[15px]">
+              <p className="text-sm text-[var(--dim)]">
                 Count every completed path, day by day 🙏
               </p>
             </div>
-            <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold ${todayCount >= prefs.dailyGoal ? "bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)]" : "bg-[var(--tint)] text-[var(--accent-2)]"}`}>
-              <Icon name={todayCount >= prefs.dailyGoal ? "trophy" : "target"} size={15} />
-              {todayCount >= prefs.dailyGoal ? "Goal done" : `${todayCount} / ${prefs.dailyGoal} today`}
-            </span>
           </div>
 
-          {/* Count ring + complete button */}
-          <div className="relative mt-6 flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
-            <div className="relative shrink-0" role="img" aria-label={`${todayCount} recitations today, goal ${prefs.dailyGoal}`}>
-              <svg width="132" height="132" viewBox="0 0 132 132" className="-rotate-90">
-                <circle cx="66" cy="66" r="58" fill="none" stroke="var(--border)" strokeWidth="10" />
-                <circle
-                  cx="66" cy="66" r="58" fill="none"
-                  stroke="url(#counter-ring-grad)" strokeWidth="10" strokeLinecap="round"
-                  strokeDasharray={2 * Math.PI * 58}
-                  strokeDashoffset={2 * Math.PI * 58 * (1 - Math.min(1, prefs.dailyGoal ? todayCount / prefs.dailyGoal : 0))}
-                  style={{ transition: "stroke-dashoffset 0.8s cubic-bezier(0.32,0.72,0,1)" }}
-                />
-                <defs>
-                  <linearGradient id="counter-ring-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#f59e0b" />
-                    <stop offset="100%" stopColor="#c2410c" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                {stats.isPending ? (
-                  <span className="text-4xl font-extrabold text-[var(--accent)]">–</span>
-                ) : (
-                  <AnimatedNumber value={todayCount} className="text-[44px] font-extrabold leading-none text-[var(--accent-2)]" />
-                )}
-                <span className="mt-1 px-4 text-center text-[12.5px] font-semibold leading-tight text-[var(--dim)]">
-                  recitations today
-                </span>
-              </div>
+          {/* Today's count — clean and simple, no ring */}
+          <div className="relative mt-5 text-center">
+            <div className="relative inline-block" role="img" aria-label={`${todayCount} recitations today, goal ${prefs.dailyGoal}`}>
+              {stats.isPending ? (
+                <span className="text-6xl font-extrabold leading-none text-[var(--accent)]">–</span>
+              ) : (
+                <AnimatedNumber value={todayCount} className="text-6xl font-extrabold leading-none text-[var(--accent-2)]" />
+              )}
               {celebrate > 0 && (
-                <span key={celebrate} aria-hidden="true" className="float-plus pointer-events-none absolute -top-1 right-1 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-2 py-0.5 text-sm font-extrabold text-[var(--on-accent)] shadow-lg">
+                <span key={celebrate} aria-hidden="true" className="float-plus pointer-events-none absolute -right-10 -top-1 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-2 py-0.5 text-sm font-extrabold text-[var(--on-accent)] shadow-lg">
                   +1
                 </span>
               )}
             </div>
-
-            <div className="w-full min-w-0 flex-1">
-              <button
-                type="button"
-                onClick={() => handleAdjust(1)}
-                disabled={adjust.isPending || stats.isPending}
-                className="complete-btn group relative min-h-14 w-full overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-4 py-3.5 text-base font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-12px_var(--accent)] active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:text-lg"
-              >
-                <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-2">
-                  <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
-                    <Icon name="check" size={16} />
-                  </span>
-                  Completed one recitation 🙏
+            <p className="mt-1.5 text-sm font-semibold text-[var(--dim)]">
+              recitations today
+            </p>
+            <button
+              type="button"
+              onClick={() => handleAdjust(1)}
+              disabled={adjust.isPending || stats.isPending}
+              className="complete-btn group relative mx-auto mt-4 block min-h-14 w-full max-w-md overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-4 py-3.5 text-base font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-12px_var(--accent)] active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:text-lg"
+            >
+              <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-2">
+                <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
+                  <Icon name="check" size={16} />
                 </span>
-              </button>
-              <p className="mt-3 text-center text-sm text-[var(--dim)]">
-                Your own counter — everyone counts separately.
-              </p>
-
-              {/* Streak / Total / Goal tiles */}
-              <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
-                <div className="stat-tile rounded-2xl bg-[var(--tint)] px-2 py-3 text-center">
-                  <span aria-hidden="true" className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#f59e0b,#ea580c)] text-white shadow-[0_8px_16px_-8px_#ea580c]">
-                    <Icon name="flame" size={19} />
-                  </span>
-                  <p className="mt-1.5 text-xl font-extrabold leading-none">
-                    {stats.isPending ? "–" : <AnimatedNumber value={streakDays} />}
-                  </p>
-                  <p className="mt-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--dim)]">
-                    Day streak
-                  </p>
-                </div>
-                <div className="stat-tile rounded-2xl bg-[var(--tint)] px-2 py-3 text-center">
-                  <span aria-hidden="true" className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,var(--accent),var(--maroon))] text-white shadow-[0_8px_16px_-8px_var(--maroon)]">
-                    <Icon name="book" size={19} />
-                  </span>
-                  <p className="mt-1.5 text-xl font-extrabold leading-none">
-                    {stats.isPending ? "–" : <AnimatedNumber value={totalCount} />}
-                  </p>
-                  <p className="mt-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--dim)]">
-                    Total paths
-                  </p>
-                </div>
-                <div className="stat-tile rounded-2xl bg-[var(--tint)] px-2 py-3 text-center">
-                  <span aria-hidden="true" className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#d97706,var(--gold))] text-white shadow-[0_8px_16px_-8px_var(--gold)]">
-                    <Icon name="target" size={19} />
-                  </span>
-                  <p className="mt-1.5 text-xl font-extrabold leading-none">
-                    <AnimatedNumber value={prefs.dailyGoal} />
-                  </p>
-                  <p className="mt-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--dim)]">
-                    Daily goal
-                  </p>
-                </div>
-              </div>
-            </div>
+                Completed one recitation 🙏
+              </span>
+            </button>
+            <p className="mt-2.5 text-[13px] text-[var(--dim)]">
+              Your own counter — everyone counts separately.
+            </p>
           </div>
 
+            {/* Streak / Total / Goal tiles */}
+            <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div className="stat-tile rounded-2xl bg-[var(--tint)] px-2 py-3 text-center">
+                <span aria-hidden="true" className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#f59e0b,#ea580c)] text-white shadow-[0_8px_16px_-8px_#ea580c]">
+                  <Icon name="flame" size={19} />
+                </span>
+                <p className="mt-1.5 text-xl font-extrabold leading-none">
+                  {stats.isPending ? "–" : <AnimatedNumber value={streakDays} />}
+                </p>
+                <p className="mt-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--dim)]">
+                  Day streak
+                </p>
+              </div>
+              <div className="stat-tile rounded-2xl bg-[var(--tint)] px-2 py-3 text-center">
+                <span aria-hidden="true" className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,var(--accent),var(--maroon))] text-white shadow-[0_8px_16px_-8px_var(--maroon)]">
+                  <Icon name="book" size={19} />
+                </span>
+                <p className="mt-1.5 text-xl font-extrabold leading-none">
+                  {stats.isPending ? "–" : <AnimatedNumber value={totalCount} />}
+                </p>
+                <p className="mt-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--dim)]">
+                  Total paths
+                </p>
+              </div>
+              <div className="stat-tile rounded-2xl bg-[var(--tint)] px-2 py-3 text-center">
+                <span aria-hidden="true" className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#d97706,var(--gold))] text-white shadow-[0_8px_16px_-8px_var(--gold)]">
+                  <Icon name="target" size={19} />
+                </span>
+                <p className="mt-1.5 text-xl font-extrabold leading-none">
+                  <AnimatedNumber value={prefs.dailyGoal} />
+                </p>
+                <p className="mt-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--dim)]">
+                  Daily goal
+                </p>
+              </div>
+            </div>
+
           {/* Daily goal bubbles */}
-          <div className="relative mt-7 rounded-3xl bg-[linear-gradient(135deg,var(--tint),transparent)] p-4 sm:p-5">
+          <div className="relative mt-5 rounded-3xl bg-[linear-gradient(135deg,var(--tint),transparent)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h3 className="inline-flex items-center gap-2 text-[15px] font-bold sm:text-base">
                 <span aria-hidden="true" className="text-[var(--accent)]"><Icon name="sparkles" size={19} /></span>
@@ -1416,9 +1393,6 @@ export function App() {
                   ? "Daily goal complete — Jai Hanuman!"
                   : "Choose your daily goal"}
               </h3>
-              <span className="text-sm font-semibold text-[var(--dim)]">
-                {todayCount} / {prefs.dailyGoal} done
-              </span>
             </div>
             <div role="group" aria-label="Set daily goal" className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
               {GOAL_OPTIONS.map((goal) => {
@@ -1458,7 +1432,7 @@ export function App() {
             </div>
             {todayCount >= prefs.dailyGoal && (
               <p role="status" className="goal-celebrate mt-3 text-center text-[15px] font-bold text-[var(--accent-2)]">
-                🎉 Goal complete ({prefs.dailyGoal}) — Jai Shree Ram 🙏
+                🎉 Jai Shree Ram 🙏
               </p>
             )}
           </div>
@@ -1482,7 +1456,7 @@ export function App() {
           )}
 
           {/* Counter details — always open, no accordion */}
-          <div className="relative mt-6 border-t border-[var(--border)] pt-5">
+          <div className="relative mt-5 border-t border-[var(--border)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--dim)]">Recent days</h3>
               <span className="flex gap-2">
@@ -1490,7 +1464,7 @@ export function App() {
                   type="button"
                   onClick={() => handleAdjust(-1)}
                   disabled={adjust.isPending || todayCount === 0 || stats.isPending}
-                  className="min-h-10 rounded-full bg-[var(--tint)] px-4 text-sm font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-40"
+                  className="min-h-9 rounded-full bg-[var(--tint)] px-3.5 text-[13px] font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-40"
                 >
                   Undo one
                 </button>
@@ -1498,7 +1472,7 @@ export function App() {
                   type="button"
                   onClick={() => setConfirmReset(true)}
                   disabled={resetToday.isPending || todayCount === 0 || stats.isPending}
-                  className="min-h-10 rounded-full bg-[var(--tint)] px-4 text-sm font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-40"
+                  className="min-h-9 rounded-full bg-[var(--tint)] px-3.5 text-[13px] font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-40"
                 >
                   Reset today
                 </button>
@@ -1535,21 +1509,17 @@ export function App() {
               </div>
             )}
             {historyRows.length > 0 ? (
-              <ul className="mt-2 grid gap-x-8 text-sm sm:grid-cols-2">
+              <ul className="mt-2.5 flex flex-wrap gap-1.5 text-[13px]">
                 {historyRows.map((row) => (
-                  <li key={row.day} className="flex items-center justify-between border-b border-[var(--border)]/60 py-2 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
+                  <li key={row.day} className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tint)] px-2.5 py-1">
                     <span className="text-[var(--dim)]">{prettyDay(row.day, today)}</span>
-                    <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                      {row.count} {row.count === 1 ? "time" : "times"}
-                    </span>
+                    <span className="font-bold text-[var(--accent-2)]">· {row.count}</span>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="mt-2 text-sm text-[var(--dim)]">
-                No recitations counted yet. Finish the path and tap the button
-                above.
+                No recitations counted yet.
               </p>
             )}
           </div>
