@@ -1183,15 +1183,26 @@ export function App() {
           </div>
         )}
         {panel === null && (<>
-        {/* Full home banner */}
-        <figure className="rise-in relative mt-2 overflow-hidden rounded-[28px] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)]">
+        {/* Full home banner — the photo is shown complete (object-contain)
+            over a soft blurred fill of itself, so Hanuman ji is never
+            cropped or stretched at any screen width. The title sits in a
+            bar below the photo on mobile/tablet and on the left over the
+            blurred area on desktop, never over the kid. */}
+        <figure className="rise-in relative mt-2 overflow-hidden rounded-[28px] bg-[#fdeeda] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)]">
+          <img
+            src={hanumanImg}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full scale-125 object-cover object-[70%_40%] blur-2xl saturate-150"
+          />
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(100deg,rgba(255,243,224,0.55),rgba(255,243,224,0.12)_55%,rgba(255,226,190,0.3))]" />
           <img
             src={hanumanImg}
             alt="Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration"
-            className="h-64 w-full object-cover object-[68%_32%] min-[400px]:h-72 sm:h-96 lg:h-[23rem] lg:object-[72%_30%]"
+            className="relative block h-56 w-full object-contain object-center min-[400px]:h-64 sm:h-80 lg:h-[24rem] lg:object-right"
           />
           <div aria-hidden="true" className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(58,20,2,0.62)_0%,rgba(58,20,2,0.28)_38%,transparent_62%)] lg:block" />
-          <figcaption className="absolute inset-x-0 bottom-0 flex flex-col items-center bg-[linear-gradient(180deg,transparent,rgba(58,20,2,0.72)_55%,rgba(58,20,2,0.88))] px-4 pb-5 pt-16 text-center sm:pb-6 lg:inset-x-auto lg:left-0 lg:top-0 lg:h-full lg:max-w-[36rem] lg:items-start lg:justify-center lg:bg-none lg:px-10 lg:pb-0 lg:pt-0 lg:text-left">
+          <figcaption className="relative flex flex-col items-center bg-[linear-gradient(180deg,rgba(74,28,4,0.92),rgba(58,20,2,0.96))] px-4 py-4 text-center sm:py-5 lg:absolute lg:inset-y-0 lg:left-0 lg:max-w-[36rem] lg:items-start lg:justify-center lg:bg-none lg:px-10 lg:py-0 lg:text-left">
             <span className="mb-3 hidden w-fit rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold tracking-wide text-[#ffe9c9] ring-1 ring-white/25 backdrop-blur-sm lg:inline-block">
               Little Heart Studio · Daily Path
             </span>
