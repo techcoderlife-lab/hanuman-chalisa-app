@@ -282,14 +282,12 @@ export function App() {
   const [notice, setNotice] = useState("");
   const [panel, setPanel] = useState<Panel>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showCounterDetails, setShowCounterDetails] = useState(false);
   const openView = (view: Panel) => {
     setPanel(view);
     setMenuOpen(false);
     setAutoScroll(false);
     window.scrollTo({ top: 0 });
   };
-  const [showHistory, setShowHistory] = useState(false);
   const [versePickerOpen, setVersePickerOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [current, setCurrent] = useState(0); // index into ALL_VERSES
@@ -1101,90 +1099,77 @@ export function App() {
             </p>
           )}
 
-          <button type="button" aria-expanded={showCounterDetails} onClick={() => setShowCounterDetails(!showCounterDetails)}
-            className="mt-2 min-h-11 w-full text-[15px] font-medium text-[var(--dim)]">
-            Counter details {showCounterDetails ? "▴" : "▾"}
-          </button>
-          {showCounterDetails && (<>
-          <div className="mt-1 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
-            <button
-              type="button"
-              aria-expanded={showHistory}
-              onClick={() => setShowHistory(!showHistory)}
-              className="min-h-11 px-1 text-[15px] font-medium text-[var(--dim)]"
-            >
-              Recent days {showHistory ? "▴" : "▾"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmReset(true)}
-              disabled={
-                resetToday.isPending || todayCount === 0 || stats.isPending
-              }
-              className="min-h-11 px-1 text-[15px] font-medium text-[var(--dim)] underline disabled:opacity-40"
-            >
-              Reset today
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAdjust(-1)}
-              disabled={
-                adjust.isPending || todayCount === 0 || stats.isPending
-              }
-              className="min-h-11 px-1 text-[15px] font-medium text-[var(--dim)] underline disabled:opacity-40"
-            >
-              Undo one
-            </button>
-          </div>
-          {confirmReset && (
-            <div
-              role="alertdialog"
-              aria-label="Confirm reset of today's recitation count"
-              className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--bg)] px-3 py-2"
-            >
-              <p className="min-w-0 flex-1 text-sm">
-                Reset today's count ({todayCount}) to 0? Past days stay as
-                they are.
-              </p>
-              <span className="flex shrink-0 gap-2">
+          {/* Counter details — always open, no accordion */}
+          <div className="mt-4 border-t border-[var(--border)] pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--dim)]">Recent days</h3>
+              <span className="flex gap-2">
                 <button
                   type="button"
-                  onClick={handleReset}
-                  disabled={resetToday.isPending}
-                  className="min-h-10 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                  onClick={() => handleAdjust(-1)}
+                  disabled={adjust.isPending || todayCount === 0 || stats.isPending}
+                  className="min-h-10 rounded-full bg-[var(--tint)] px-3.5 text-sm font-semibold text-[var(--text)] disabled:opacity-40"
                 >
-                  {resetToday.isPending ? "Resetting…" : "Yes, reset"}
+                  Undo one
                 </button>
                 <button
                   type="button"
-                  onClick={() => setConfirmReset(false)}
-                  disabled={resetToday.isPending}
-                  className="min-h-10 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 py-2 text-sm font-medium disabled:opacity-60"
+                  onClick={() => setConfirmReset(true)}
+                  disabled={resetToday.isPending || todayCount === 0 || stats.isPending}
+                  className="min-h-10 rounded-full bg-[var(--tint)] px-3.5 text-sm font-semibold text-[var(--text)] disabled:opacity-40"
                 >
-                  Cancel
+                  Reset today
                 </button>
               </span>
             </div>
-          )}
-          {showHistory &&
-            (historyRows.length > 0 ? (
-              <ul className="space-y-1 pb-1 text-sm">
+            {confirmReset && (
+              <div
+                role="alertdialog"
+                aria-label="Confirm reset of today's recitation count"
+                className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--bg)] px-3 py-2"
+              >
+                <p className="min-w-0 flex-1 text-sm">
+                  Reset today's count ({todayCount}) to 0? Past days stay as
+                  they are.
+                </p>
+                <span className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    disabled={resetToday.isPending}
+                    className="min-h-10 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                  >
+                    {resetToday.isPending ? "Resetting…" : "Yes, reset"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    disabled={resetToday.isPending}
+                    className="min-h-10 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 py-2 text-sm font-medium disabled:opacity-60"
+                  >
+                    Cancel
+                  </button>
+                </span>
+              </div>
+            )}
+            {historyRows.length > 0 ? (
+              <ul className="mt-1 grid gap-x-8 text-sm sm:grid-cols-2">
                 {historyRows.map((row) => (
-                  <li key={row.day} className="flex justify-between">
-                    <span>{prettyDay(row.day, today)}</span>
-                    <span className="font-medium">
+                  <li key={row.day} className="flex items-center justify-between border-b border-[var(--border)]/60 py-1.5 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
+                    <span className="text-[var(--dim)]">{prettyDay(row.day, today)}</span>
+                    <span className="font-semibold">
                       {row.count} {row.count === 1 ? "time" : "times"}
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="pb-1 text-sm text-[var(--dim)]">
+              <p className="mt-1 text-sm text-[var(--dim)]">
                 No recitations counted yet. Finish the path and tap the button
                 above.
               </p>
-            ))}
-          </>)}
+            )}
+          </div>
         </section>
         </div>
         </>)}
