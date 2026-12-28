@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import { chaupais, closingDoha, openingDohas, type Verse } from "./verses";
@@ -238,6 +238,30 @@ function loadBookmarks(): number[] {
     // fall through
   }
   return [];
+}
+
+
+type IconName = "book" | "download" | "video" | "mala" | "bookmark" | "sliders" | "bell" | "chat" | "menu" | "close" | "chevron";
+const ICON_PATHS: Record<IconName, ReactNode> = {
+  book: (<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>),
+  download: (<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>),
+  video: (<><polygon points="6 3 20 12 6 21 6 3" /></>),
+  mala: (<><circle cx="12" cy="12" r="9" strokeDasharray="0.1 4.2" strokeLinecap="round" strokeWidth="3" /><circle cx="12" cy="21" r="1.6" fill="currentColor" stroke="none" /></>),
+  bookmark: (<><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></>),
+  sliders: (<><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" /></>),
+  bell: (<><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></>),
+  chat: (<><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></>),
+  menu: (<><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="14" y2="17" /></>),
+  close: (<><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>),
+  chevron: (<><polyline points="9 18 15 12 9 6" /></>),
+};
+function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {ICON_PATHS[name]}
+    </svg>
+  );
 }
 
 export function App() {
@@ -779,13 +803,13 @@ export function App() {
 
   const panelButton = (
     id: Exclude<Panel, null>,
-    icon: string,
+    icon: IconName,
     title: string,
     subtitle: string,
   ) =>
     panel === id ? (
       <div className="flex items-center gap-3 px-4 pb-1 pt-4">
-        <span aria-hidden="true" className="text-2xl">{icon}</span>
+        <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent)]"><Icon name={icon} /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-xl font-bold">{title}</span>
           <span className="block text-[15px] leading-snug text-[var(--dim)]">{subtitle}</span>
@@ -793,15 +817,15 @@ export function App() {
       </div>
     ) : null;
 
-  const NAV_ITEMS: { view: Panel; icon: string; label: string; sub: string }[] = [
-    { view: null, icon: "📖", label: "Read the Path", sub: "Doha & chaupais" },
-    { view: "pdf", icon: "⬇️", label: "Download PDF", sub: "Save path on your phone" },
-    { view: "video", icon: "🎬", label: "Watch Full Video", sub: "Whole Chalisa in one video" },
-    { view: "jaap", icon: "📿", label: "Jaap Mala", sub: "108 jaap counter" },
-    { view: "bookmarks", icon: "★", label: "Bookmarks", sub: bookmarks.length ? `${bookmarks.length} saved` : "Your saved verses" },
-    { view: "options", icon: "⚙️", label: "Reading Options", sub: "Arth, text size, auto-scroll" },
-    { view: "options", icon: "⏰", label: "Reminder", sub: prefs.reminderOn ? `Daily at ${prefs.reminderTime}` : "Daily path reminder" },
-    { view: "feedback", icon: "💬", label: "Feedback", sub: "Tell us what else you want" },
+  const NAV_ITEMS: { view: Panel; icon: IconName; label: string; sub: string }[] = [
+    { view: null, icon: "book", label: "Read the Path", sub: "Doha & chaupais" },
+    { view: "pdf", icon: "download", label: "Download PDF", sub: "Save path on your phone" },
+    { view: "video", icon: "video", label: "Watch Full Video", sub: "Whole Chalisa in one video" },
+    { view: "jaap", icon: "mala", label: "Jaap Mala", sub: "108 jaap counter" },
+    { view: "bookmarks", icon: "bookmark", label: "Bookmarks", sub: bookmarks.length ? `${bookmarks.length} saved` : "Your saved verses" },
+    { view: "options", icon: "sliders", label: "Reading Options", sub: "Arth, text size, auto-scroll" },
+    { view: "options", icon: "bell", label: "Reminder", sub: prefs.reminderOn ? `Daily at ${prefs.reminderTime}` : "Daily path reminder" },
+    { view: "feedback", icon: "chat", label: "Feedback", sub: "Tell us what else you want" },
   ];
 
   const switchRow = (
@@ -836,17 +860,17 @@ export function App() {
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-[var(--bg)]" />
 
       {/* Top bar with hamburger menu */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur">
+      <header className="sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-14 w-full max-w-2xl items-center gap-2 px-3">
           <button type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
-            className="flex min-h-12 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-base font-semibold">
-            <span aria-hidden="true" className="text-xl leading-none">☰</span> Menu
+            className="flex min-h-11 items-center gap-2 rounded-full bg-[var(--surface)] px-4 text-[15px] font-semibold shadow-[var(--card-shadow)] active:scale-95 transition-transform">
+            <Icon name="menu" size={20} /> Menu
           </button>
           <button type="button" onClick={() => openView(null)} className="min-w-0 flex-1 truncate text-left text-[17px] font-bold">
-            🙏 Hanuman Chalisa
+            Hanuman Chalisa
           </button>
           <button type="button" onClick={() => openView(null)} aria-label={`Today ${todayCount} recitations. Go to path`}
-            className="shrink-0 rounded-full bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--on-accent)]">
+            className="shrink-0 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-3.5 py-1.5 text-sm font-bold text-[var(--on-accent)] shadow-[0_8px_20px_-8px_var(--accent)]">
             Today: {todayCount}
           </button>
         </div>
@@ -855,35 +879,38 @@ export function App() {
       {/* Slide-in sidebar / drawer */}
       {menuOpen && (
         <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="absolute inset-0 h-full w-full bg-black/50" />
-          <nav aria-label="App menu" className="drawer-in absolute left-0 top-0 flex h-full w-[84vw] max-w-xs flex-col overflow-y-auto bg-[var(--surface)] shadow-2xl">
-            <div className="flex items-center gap-3 border-b border-[var(--border)] p-4">
-              <img src={hanumanImg} alt="" className="h-14 w-14 rounded-full object-cover object-[center_12%]" />
+          <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="absolute inset-0 h-full w-full bg-black/40 backdrop-blur-[2px]" />
+          <nav aria-label="App menu" className="drawer-in absolute left-0 top-0 flex h-full w-[86vw] max-w-[320px] flex-col overflow-y-auto rounded-r-[28px] bg-[var(--surface)] shadow-2xl">
+            <div className="relative overflow-hidden p-5 pb-4">
+              <img src={hanumanImg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[72%_center] opacity-25" />
+              <div className="relative flex items-center gap-3">
+              <img src={hanumanImg} alt="" className="h-14 w-14 rounded-2xl object-cover object-[72%_18%] shadow-[var(--card-shadow)]" />
               <div className="min-w-0 flex-1">
                 <p lang="hi" className="font-devanagari truncate text-lg font-bold text-[var(--maroon)]">श्री हनुमान चालीसा</p>
                 <p className="text-sm text-[var(--dim)]">Little Heart Studio</p>
               </div>
               <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-xl">✕</button>
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface)]/90 shadow-[var(--card-shadow)]"><Icon name="close" size={18} /></button>
+              </div>
             </div>
-            <ul className="flex-1 p-2">
+            <ul className="flex-1 space-y-1 p-3">
               {NAV_ITEMS.map((item) => (
                 <li key={item.label}>
                   <button type="button" onClick={() => openView(item.view)}
                     aria-current={panel === item.view && item.label !== "Reminder" ? "page" : undefined}
-                    className={`flex min-h-14 w-full items-center gap-3 rounded-[var(--radius)] px-3 py-2.5 text-left ${panel === item.view && item.label !== "Reminder" ? "bg-[var(--bg)] ring-1 ring-[var(--accent)]" : ""}`}>
-                    <span aria-hidden="true" className="w-7 shrink-0 text-center text-xl">{item.icon}</span>
+                    className={`flex min-h-[60px] w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors ${panel === item.view && item.label !== "Reminder" ? "bg-[var(--tint)]" : "hover:bg-[var(--tint)]/60"}`}>
+                    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent)]"><Icon name={item.icon} size={21} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[17px] font-semibold">{item.label}</span>
                       <span className="block truncate text-sm text-[var(--dim)]">{item.sub}</span>
                     </span>
-                    <span aria-hidden="true" className="text-[var(--dim)]">›</span>
+                    <span aria-hidden="true" className="text-[var(--dim)] opacity-50"><Icon name="chevron" size={18} /></span>
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="border-t border-[var(--border)] p-4 text-center text-sm text-[var(--dim)]">
-              जय श्री राम 🙏<br />Streak: {streakDays} {streakDays === 1 ? "day" : "days"} · Total: {totalCount}
+            <p className="m-3 rounded-2xl bg-[var(--tint)] p-4 text-center text-sm text-[var(--dim)]">
+              <span className="font-devanagari text-base text-[var(--maroon)]">जय श्री राम</span><br />Streak: {streakDays} {streakDays === 1 ? "day" : "days"} · Total: {totalCount}
             </p>
           </nav>
         </div>
@@ -892,24 +919,24 @@ export function App() {
       <main className="mx-auto w-full max-w-2xl px-4 pb-10">
         {panel !== null && (
           <button type="button" onClick={() => openView(null)}
-            className="mt-3 flex min-h-12 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-base font-semibold">
+            className="mt-3 flex min-h-12 items-center gap-2 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 text-base font-semibold">
             ← Back to Path
           </button>
         )}
         {panel === null && (<>
         {/* Compact hero */}
-        <figure className="mt-3">
+        <figure className="mt-2">
           <img
             src={hanumanImg}
-            alt="Painting of Hanuman ji kneeling with one hand raised in blessing, against a background of the words Ram Ram"
-            className="h-60 w-full rounded-[var(--radius)] object-cover object-[center_14%] shadow-md sm:h-72"
+            alt="Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration"
+            className="h-64 w-full rounded-[28px] object-cover object-[68%_center] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)] sm:h-80"
           />
           <figcaption className="pt-3 text-center">
             <span lang="hi" className="font-devanagari block text-3xl leading-snug text-[var(--maroon)]">
               ॥ श्री हनुमान चालीसा ॥
             </span>
             <span className="mt-1 block text-[15px] text-[var(--dim)]">
-              By Goswami Tulsidas · Tap ☰ Menu for PDF, video, jaap & more
+              By Goswami Tulsidas
             </span>
           </figcaption>
         </figure>
@@ -918,10 +945,10 @@ export function App() {
         {showReminder && (
           <div
             role="status"
-            className="mt-4 flex items-center gap-3 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] px-4 py-3"
+            className="mt-4 flex items-center gap-3 rounded-[var(--radius)] bg-[var(--surface)] px-4 py-3 shadow-[var(--card-shadow)]"
           >
-            <span aria-hidden="true" className="text-xl">
-              ⏰
+            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent)]">
+              <Icon name="bell" size={20} />
             </span>
             <p className="min-w-0 flex-1 text-sm">
               <strong>Time for today's path 🙏</strong>
@@ -951,7 +978,7 @@ export function App() {
         {/* Daily counter — slim */}
         <section
           aria-label="Daily recitation counter"
-          className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4"
+          className="mt-4 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4"
         >
           <div className="flex items-center gap-4">
             <div className="shrink-0 text-center">
@@ -967,7 +994,7 @@ export function App() {
                 type="button"
                 onClick={() => handleAdjust(1)}
                 disabled={adjust.isPending || stats.isPending}
-                className="min-h-12 w-full rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                className="min-h-12 w-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
               >
                 Completed one recitation 🙏
               </button>
@@ -1108,7 +1135,7 @@ export function App() {
                   type="button"
                   onClick={() => setConfirmReset(false)}
                   disabled={resetToday.isPending}
-                  className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium disabled:opacity-60"
+                  className="min-h-10 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 py-2 text-sm font-medium disabled:opacity-60"
                 >
                   Cancel
                 </button>
@@ -1142,12 +1169,12 @@ export function App() {
         <section
           id="features"
           aria-label="Features"
-          className="mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]"
+          className="mt-3 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
         >
           <div>
             {panelButton(
               "pdf",
-              "⬇️",
+              "download",
               "Download PDF",
               "Save the full path as a PDF file on your phone",
             )}
@@ -1171,7 +1198,7 @@ export function App() {
                     onChange={(e) =>
                       setPdfScript(e.target.value as ScriptMode)
                     }
-                    className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                    className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
                   >
                     {PDF_SCRIPT_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -1193,7 +1220,7 @@ export function App() {
                     onChange={(e) =>
                       setPdfArth(e.target.value as MeaningLang)
                     }
-                    className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                    className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
                   >
                     {PDF_ARTH_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -1220,7 +1247,7 @@ export function App() {
                   aria-label="Download the PDF file now"
                   onClick={() => handlePdf(false)}
                   disabled={pdfBusy}
-                  className="min-h-12 w-full rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3.5 text-[17px] font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                  className="min-h-12 w-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3.5 text-[17px] font-semibold text-[var(--on-accent)] disabled:opacity-60"
                 >
                   {pdfBusy ? "Making your PDF…" : "⬇ Download PDF"}
                 </button>
@@ -1244,7 +1271,7 @@ export function App() {
           <div>
             {panelButton(
               "video",
-              "🎬",
+              "video",
               "Full Chalisa video",
               "Whole path in one video · Hariharan · T-Series",
             )}
@@ -1277,7 +1304,7 @@ export function App() {
           <div>
             {panelButton(
               "options",
-              "⚙️",
+              "sliders",
               "Reading options",
               `Arth: ${MEANING_OPTIONS.find((o) => o.value === prefs.meaningLang)?.label ?? ""} · reminder ${prefs.reminderOn ? prefs.reminderTime : "off"}`,
             )}
@@ -1299,7 +1326,7 @@ export function App() {
                         meaningLang: e.target.value as MeaningLang,
                       }))
                     }
-                    className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                    className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
                   >
                     {MEANING_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -1395,7 +1422,7 @@ export function App() {
                         scrollSpeed: Number(e.target.value),
                       }))
                     }
-                    className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                    className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
                   >
                     <option value={0}>Slow</option>
                     <option value={1}>Medium</option>
@@ -1426,7 +1453,7 @@ export function App() {
                             reminderTime: e.target.value || "07:00",
                           }))
                         }
-                        className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                        className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
                       />
                       <p className="mt-1.5 text-sm text-[var(--dim)]">
                         After this time, the app shows a reminder here until
@@ -1442,7 +1469,7 @@ export function App() {
           <div>
             {panelButton(
               "jaap",
-              "📿",
+              "mala",
               "Jaap mala counter",
               jaap.count > 0 || jaap.rounds > 0
                 ? `Today: ${jaap.count} / ${MALA}${jaap.rounds > 0 ? ` · ${jaap.rounds} ${jaap.rounds === 1 ? "mala" : "malas"} done` : ""}`
@@ -1504,7 +1531,7 @@ export function App() {
           <div>
             {panelButton(
               "bookmarks",
-              "★",
+              "bookmark",
               "Bookmarks",
               bookmarks.length > 0
                 ? `${bookmarks.length} ${bookmarks.length === 1 ? "verse" : "verses"} saved`
@@ -1554,7 +1581,7 @@ export function App() {
           <div>
             {panelButton(
               "feedback",
-              "💬",
+              "chat",
               "Feedback & suggestions",
               feedback.data && feedback.data.items.length > 0
                 ? `${feedback.data.items.length} ${feedback.data.items.length === 1 ? "suggestion" : "suggestions"} · tell us what else you want`
@@ -1591,7 +1618,7 @@ export function App() {
                       value={feedbackName}
                       onChange={(e) => setFeedbackName(e.target.value)}
                       placeholder="e.g. Simran"
-                      className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                      className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
                     />
                   </div>
                   <div>
@@ -1611,7 +1638,7 @@ export function App() {
                       }}
                       rows={3}
                       placeholder="e.g. Please add Bajrang Baan also…"
-                      className="mt-1.5 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                      className="mt-1.5 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
                     />
                     <p className="mt-1 text-right text-xs text-[var(--dim)]">
                       {feedbackMessage.length} / 500
@@ -1630,7 +1657,7 @@ export function App() {
                   <button
                     type="submit"
                     disabled={submitFeedback.isPending}
-                    className="min-h-12 w-full rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                    className="min-h-12 w-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
                   >
                     {submitFeedback.isPending
                       ? "Saving…"
@@ -1709,7 +1736,7 @@ export function App() {
                 const index = Number(e.target.value);
                 goToVerse(index, !focusMode);
               }}
-              className="min-h-12 min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-base font-medium text-[var(--text)]"
+              className="min-h-12 min-w-0 flex-1 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-3 py-2 text-base font-medium text-[var(--text)]"
             >
               {ALL_VERSES.map((entry, i) => (
                 <option key={i} value={i}>
@@ -1746,7 +1773,7 @@ export function App() {
             <div
               role="group"
               aria-label="Path script: Hindi, English or both"
-              className="grid w-48 shrink-0 grid-cols-3 gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 sm:min-w-52 sm:flex-1"
+              className="grid w-48 shrink-0 grid-cols-3 gap-1 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] p-1 sm:min-w-52 sm:flex-1"
             >
               {SCRIPT_OPTIONS.map((option) => (
                 <button
@@ -1828,7 +1855,7 @@ export function App() {
                   setAutoScroll(false);
                   goToVerse(0, !focusMode);
                 }}
-                className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[13px] font-semibold text-[var(--text)] disabled:opacity-40"
+                className="min-h-10 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-3 py-1 text-[13px] font-semibold text-[var(--text)] disabled:opacity-40"
               >
                 ↺ Start again
               </button>
@@ -1855,7 +1882,7 @@ export function App() {
           <section
             id="focus-card"
             aria-label="Recite one verse at a time"
-            className="mt-2 scroll-mt-32 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5"
+            className="mt-2 scroll-mt-32 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5"
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
             }}
@@ -1929,7 +1956,7 @@ export function App() {
                 type="button"
                 onClick={() => goToVerse(current - 1)}
                 disabled={current === 0}
-                className="min-h-12 flex-1 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-base font-medium disabled:opacity-40"
+                className="min-h-12 flex-1 rounded-2xl border border-transparent bg-[var(--tint)] px-4 py-3 text-base font-medium disabled:opacity-40"
               >
                 ← Previous
               </button>
@@ -1937,7 +1964,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => goToVerse(current + 1)}
-                  className="min-h-12 flex-1 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)]"
+                  className="min-h-12 flex-1 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)]"
                 >
                   Next →
                 </button>
@@ -1949,7 +1976,7 @@ export function App() {
                     goToVerse(0);
                   }}
                   disabled={adjust.isPending}
-                  className="min-h-12 flex-1 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                  className="min-h-12 flex-1 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
                 >
                   Complete 🙏
                 </button>
@@ -2030,7 +2057,7 @@ export function App() {
               <button
                 type="button"
                 onClick={openPdfPanel}
-                className="min-h-12 w-full rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)]"
+                className="min-h-12 w-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)]"
               >
                 ⬇ Download this path as PDF
               </button>
