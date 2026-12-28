@@ -1,0 +1,2001 @@
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "./api";
+import { chaupais, closingDoha, openingDohas, type Verse } from "./verses";
+import { meaningsHi, meaningsPa } from "./meanings";
+import hanumanImg from "./assets/hanuman";
+import { generateChalisaPdf, type PdfVerse } from "./pdf";
+
+function localDayKey(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function prettyDay(day: string, today: string): string {
+  if (day === today) return "Today";
+  const yesterday = new Date(`${today}T00:00:00`);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (day === localDayKey(yesterday)) return "Yesterday";
+  return new Date(`${day}T00:00:00`).toLocaleDateString(undefined, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
+
+type MeaningLang = "off" | "hi" | "en" | "hi-en" | "pa";
+type ScriptMode = "hi" | "en" | "both";
+
+const SCRIPT_OPTIONS: { value: ScriptMode; label: string }[] = [
+  { value: "hi", label: "हिंदी" },
+  { value: "en", label: "English" },
+  { value: "both", label: "Both" },
+];
+const GOAL_OPTIONS = [1, 3, 5, 7, 11];
+const PDF_SCRIPT_OPTIONS: { value: ScriptMode; label: string }[] = [
+  { value: "hi", label: "Hindi (Devanagari)" },
+  { value: "en", label: "English letters" },
+  { value: "both", label: "Both — Hindi + English" },
+];
+const PDF_ARTH_OPTIONS: { value: MeaningLang; label: string }[] = [
+  { value: "off", label: "No arth — path only" },
+  { value: "hi", label: "हिंदी अर्थ" },
+  { value: "en", label: "English meaning" },
+  { value: "hi-en", label: "हिंदी + English mix (both arth)" },
+  { value: "pa", label: "ਪੰਜਾਬੀ ਅਰਥ" },
+];
+type Panel = "pdf" | "video" | "options" | "jaap" | "bookmarks" | "feedback" | null;
+
+interface Prefs {
+  showRoman: boolean;
+  scriptMode: ScriptMode;
+  dailyGoal: number;
+  meaningLang: MeaningLang;
+  fontStep: number; // 0..3
+  scrollSpeed: number; // 0 slow, 1 medium, 2 fast
+  reminderOn: boolean;
+  reminderTime: string; // "HH:MM"
+}
+
+const MEANING_OPTIONS: { value: MeaningLang; label: string }[] = [
+  { value: "off", label: "Path only · recite (no arth)" },
+  { value: "hi", label: "हिंदी अर्थ" },
+  { value: "en", label: "English meaning" },
+  { value: "hi-en", label: "हिंदी + English mix (both arth)" },
+  { value: "pa", label: "ਪੰਜਾਬੀ ਅਰਥ" },
+];
+
+const COUNTER_KEY = "hanuman-chalisa-counter";
+const PREFS_KEY = "hanuman-chalisa-prefs";
+const JAAP_KEY = "hanuman-chalisa-jaap";
+const BOOKMARKS_KEY = "hanuman-chalisa-bookmarks";
+const REMINDER_DISMISSED_KEY = "hanuman-chalisa-reminder-dismissed";
+const FONT_SIZES = ["1.125rem", "1.3rem", "1.5rem", "1.75rem"];
+const SCROLL_SPEEDS = [0.55, 1.05, 1.8]; // px per animation frame
+const MALA = 108;
+
+// All 43 verses in reciting order, each tagged with its section.
+const ALL_VERSES: { verse: Verse; section: string }[] = [
+  ...openingDohas.map((verse) => ({ verse, section: "॥ दोहा ॥" })),
+  ...chaupais.map((verse) => ({ verse, section: "॥ चौपाई ॥" })),
+  { verse: closingDoha, section: "॥ दोहा ॥" },
+];
+const FALLBACK_ENTRY = { verse: closingDoha, section: "॥ दोहा ॥" };
+
+function verseTitle(verse: Verse): string {
+  if (verse.label.startsWith("Doha")) return verse.label;
+  if (verse.label === "Closing doha") return "Closing doha";
+  return `Chaupai ${verse.label}`;
+}
+
+function badgeText(verse: Verse): string {
+  if (verse.label.startsWith("Doha")) return verse.label.replace("Doha ", "D");
+  if (verse.label === "Closing doha") return "॥";
+  return verse.label;
+}
+
+function loadPrefs(): Prefs {
+  const defaults: Prefs = {
+    showRoman: true,
+    scriptMode: "both",
+    dailyGoal: 1,
+    meaningLang: "hi",
+    fontStep: 1,
+    scrollSpeed: 0,
+    reminderOn: false,
+    reminderTime: "07:00",
+  };
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<Prefs>;
+      return {
+        showRoman: parsed.showRoman ?? defaults.showRoman,
+        scriptMode: SCRIPT_OPTIONS.some((o) => o.value === parsed.scriptMode)
+          ? (parsed.scriptMode as ScriptMode)
+          : parsed.showRoman === false
+            ? "hi"
+            : "both",
+        dailyGoal: GOAL_OPTIONS.includes(parsed.dailyGoal ?? 0)
+          ? (parsed.dailyGoal as number)
+          : defaults.dailyGoal,
+        meaningLang: MEANING_OPTIONS.some((o) => o.value === parsed.meaningLang)
+          ? (parsed.meaningLang as MeaningLang)
+          : defaults.meaningLang,
+        fontStep: Math.min(3, Math.max(0, parsed.fontStep ?? defaults.fontStep)),
+        scrollSpeed: Math.min(
+          SCROLL_SPEEDS.length - 1,
+          Math.max(0, parsed.scrollSpeed ?? defaults.scrollSpeed),
+        ),
+        reminderOn: parsed.reminderOn ?? defaults.reminderOn,
+        reminderTime:
+          typeof parsed.reminderTime === "string" &&
+          /^\d{2}:\d{2}$/.test(parsed.reminderTime)
+            ? parsed.reminderTime
+            : defaults.reminderTime,
+      };
+    }
+  } catch {
+    // fall through to defaults
+  }
+  return defaults;
+}
+
+interface JaapState {
+  day: string;
+  count: number;
+  rounds: number;
+}
+
+function loadJaap(today: string): JaapState {
+  try {
+    const raw = localStorage.getItem(JAAP_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<JaapState>;
+      if (parsed.day === today) {
+        return {
+          day: today,
+          count: Math.min(MALA - 1, Math.max(0, parsed.count ?? 0)),
+          rounds: Math.max(0, parsed.rounds ?? 0),
+        };
+      }
+    }
+  } catch {
+    // fall through
+  }
+  return { day: today, count: 0, rounds: 0 };
+}
+
+// Individual counter: each person's own counts live on their device,
+// one entry per local day, so everyone counts separately.
+type DayCounts = Record<string, number>;
+
+function loadLocalCounter(): DayCounts {
+  try {
+    const raw = localStorage.getItem(COUNTER_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const counts: DayCounts = {};
+        for (const [day, count] of Object.entries(parsed)) {
+          if (
+            /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+            typeof count === "number" &&
+            count > 0
+          ) {
+            counts[day] = Math.floor(count);
+          }
+        }
+        return counts;
+      }
+    }
+  } catch {
+    // fall through
+  }
+  return {};
+}
+
+function localCounterStats(counts: DayCounts, today: string) {
+  const days = Object.keys(counts).sort().reverse();
+  const totalCount = days.reduce((sum, day) => sum + (counts[day] ?? 0), 0);
+  // Streak: consecutive days with count > 0 ending today, or yesterday if
+  // today has no recitation yet (the streak is still alive).
+  let streakDays = 0;
+  const cursor = new Date(`${today}T00:00:00`);
+  if ((counts[today] ?? 0) === 0) cursor.setDate(cursor.getDate() - 1);
+  while ((counts[localDayKey(cursor)] ?? 0) > 0) {
+    streakDays += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return {
+    todayCount: counts[today] ?? 0,
+    totalCount,
+    streakDays,
+    history: days
+      .filter((day) => (counts[day] ?? 0) > 0)
+      .slice(0, 7)
+      .map((day) => ({ day, count: counts[day] ?? 0 })),
+  };
+}
+
+function loadBookmarks(): number[] {
+  try {
+    const raw = localStorage.getItem(BOOKMARKS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter(
+            (n): n is number =>
+              typeof n === "number" && n >= 0 && n < ALL_VERSES.length,
+          )
+          .sort((a, b) => a - b);
+      }
+    }
+  } catch {
+    // fall through
+  }
+  return [];
+}
+
+export function App() {
+  const queryClient = useQueryClient();
+  const today = localDayKey();
+  const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
+  const [notice, setNotice] = useState("");
+  const [panel, setPanel] = useState<Panel>(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [current, setCurrent] = useState(0); // index into ALL_VERSES
+  const [focusMode, setFocusMode] = useState(false);
+  const [autoScroll, setAutoScroll] = useState(false);
+  const [jaap, setJaap] = useState<JaapState>(() => loadJaap(today));
+  const [localCounter, setLocalCounter] = useState<DayCounts>(loadLocalCounter);
+  const [jaapNotice, setJaapNotice] = useState("");
+  const [bookmarks, setBookmarks] = useState<number[]>(loadBookmarks);
+  const [reminderDismissed, setReminderDismissed] = useState(() => {
+    try {
+      return localStorage.getItem(REMINDER_DISMISSED_KEY) === today;
+    } catch {
+      return false;
+    }
+  });
+  const touchStartX = useRef<number | null>(null);
+  // Arth choice to restore when "Path only" is switched back off, so a
+  // Hindi+English mix selection is not lost by toggling recite mode.
+  const lastArth = useRef<MeaningLang>("hi");
+  const [speaking, setSpeaking] = useState(false);
+  const [celebrate, setCelebrate] = useState(0);
+  const [feedbackName, setFeedbackName] = useState("");
+  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [feedbackError, setFeedbackError] = useState("");
+  const [feedbackNotice, setFeedbackNotice] = useState("");
+  const [pdfScript, setPdfScript] = useState<ScriptMode>("both");
+  const [pdfArth, setPdfArth] = useState<MeaningLang>("hi");
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfNotice, setPdfNotice] = useState("");
+  const [pdfError, setPdfError] = useState("");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {
+      // storage unavailable; prefs just won't persist
+    }
+  }, [prefs]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(JAAP_KEY, JSON.stringify(jaap));
+    } catch {
+      // ignore
+    }
+  }, [jaap]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COUNTER_KEY, JSON.stringify(localCounter));
+    } catch {
+      // ignore
+    }
+  }, [localCounter]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+    } catch {
+      // ignore
+    }
+  }, [bookmarks]);
+
+  useEffect(() => {
+    if (panel === "pdf") {
+      setPdfScript(prefs.scriptMode);
+      setPdfArth(prefs.meaningLang);
+    }
+  }, [panel, prefs.scriptMode, prefs.meaningLang]);
+
+  useEffect(() => {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setSpeaking(false);
+  }, [current, focusMode]);
+
+  const stats = useQuery({
+    queryKey: ["stats", today],
+    queryFn: () => api.getStats({ today }),
+  });
+
+  const adjust = useMutation({
+    mutationFn: (delta: 1 | -1) => api.adjustCount({ today, delta }),
+    onSuccess: (data, delta) => {
+      queryClient.setQueryData(["stats", today], data);
+      if (delta === 1) {
+        setCelebrate((c) => c + 1);
+        navigator.vibrate?.([30, 50, 30]);
+      }
+      setNotice(
+        delta === 1
+          ? `Jai Hanuman! ${data.todayCount} ${data.todayCount === 1 ? "recitation" : "recitations"} today.`
+          : "One recitation removed from today.",
+      );
+    },
+    onError: () => setNotice("Could not save. Please try again."),
+  });
+
+  const resetToday = useMutation({
+    mutationFn: () => api.resetToday({ today }),
+    onSuccess: (data) => {
+      queryClient.setQueryData(["stats", today], data);
+      setConfirmReset(false);
+      setNotice("Today's recitation count is reset to 0.");
+    },
+    onError: () => setNotice("Could not reset. Please try again."),
+  });
+
+  const feedback = useQuery({
+    queryKey: ["feedback"],
+    queryFn: () => api.listFeedback({}),
+  });
+
+  const submitFeedback = useMutation({
+    mutationFn: () =>
+      api.submitFeedback({
+        name: feedbackName.trim() || undefined,
+        message: feedbackMessage.trim(),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["feedback"] });
+      setFeedbackMessage("");
+      setFeedbackError("");
+      setFeedbackNotice("Thank you! Your suggestion is saved below on this device. 🙏");
+    },
+    onError: (error) =>
+      setFeedbackError(
+        error instanceof Error
+          ? error.message
+          : "Could not save. Please try again.",
+      ),
+  });
+
+  const deleteFeedback = useMutation({
+    mutationFn: (id: number) => api.deleteFeedback({ id }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["feedback"] }),
+    onError: () => setFeedbackError("Could not remove that suggestion."),
+  });
+
+  // Everyone has their own individual counter, kept on their own device.
+  const useDeviceCounter = stats.data?.counterMode === "device";
+  const deviceStats = localCounterStats(localCounter, today);
+  const todayCount = useDeviceCounter
+    ? deviceStats.todayCount
+    : (stats.data?.todayCount ?? 0);
+  const streakDays = useDeviceCounter
+    ? deviceStats.streakDays
+    : (stats.data?.streakDays ?? 0);
+  const totalCount = useDeviceCounter
+    ? deviceStats.totalCount
+    : (stats.data?.totalCount ?? 0);
+  const historyRows = useDeviceCounter
+    ? deviceStats.history
+    : (stats.data?.history ?? []);
+
+  const handleAdjust = (delta: 1 | -1) => {
+    if (!useDeviceCounter) {
+      adjust.mutate(delta);
+      return;
+    }
+    const next = Math.max(0, (localCounter[today] ?? 0) + delta);
+    setLocalCounter((counts) => ({ ...counts, [today]: next }));
+    if (delta === 1) {
+      setCelebrate((c) => c + 1);
+      navigator.vibrate?.([30, 50, 30]);
+    }
+    setNotice(
+      delta === 1
+        ? `Jai Hanuman! ${next} ${next === 1 ? "recitation" : "recitations"} today.`
+        : "One recitation removed from today.",
+    );
+  };
+
+  const handleReset = () => {
+    if (!useDeviceCounter) {
+      resetToday.mutate();
+      return;
+    }
+    setLocalCounter((counts) => ({ ...counts, [today]: 0 }));
+    setConfirmReset(false);
+    setNotice("Today's recitation count is reset to 0.");
+  };
+  const verseFontSize = FONT_SIZES[prefs.fontStep] ?? FONT_SIZES[1];
+  const currentEntry = ALL_VERSES[current] ?? FALLBACK_ENTRY;
+  const progressPct = Math.round(((current + 1) / ALL_VERSES.length) * 100);
+
+  // Gentle in-app reminder: after the chosen time, if nothing counted yet.
+  const nowHHMM = `${String(new Date().getHours()).padStart(2, "0")}:${String(
+    new Date().getMinutes(),
+  ).padStart(2, "0")}`;
+  const showReminder =
+    prefs.reminderOn &&
+    !reminderDismissed &&
+    stats.isSuccess &&
+    todayCount === 0 &&
+    nowHHMM >= prefs.reminderTime;
+
+  const goToVerse = (index: number, scroll = false) => {
+    const clamped = Math.min(ALL_VERSES.length - 1, Math.max(0, index));
+    setCurrent(clamped);
+    if (scroll) {
+      requestAnimationFrame(() => {
+        document
+          .getElementById(`verse-${clamped}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+  };
+
+  // Arrow keys move through verses in one-by-one mode.
+  useEffect(() => {
+    if (!focusMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") goToVerse(current + 1);
+      if (e.key === "ArrowLeft") goToVerse(current - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusMode, current]);
+
+  // Auto-scroll the full path hands-free; the verse crossing the middle of
+  // the screen becomes the highlighted current verse.
+  useEffect(() => {
+    if (!autoScroll || focusMode) return;
+    let raf = 0;
+    const speed = SCROLL_SPEEDS[prefs.scrollSpeed] ?? SCROLL_SPEEDS[0]!;
+    // The shell may scroll an inner container instead of the window, so
+    // find whichever element actually scrolls this page.
+    const findScroller = (): HTMLElement => {
+      const se = document.scrollingElement as HTMLElement | null;
+      if (se && se.scrollHeight > se.clientHeight + 4) return se;
+      const candidates = Array.from(
+        document.querySelectorAll<HTMLElement>("*"),
+      ).filter((el) => {
+        if (el.scrollHeight <= el.clientHeight + 4 || el.clientHeight < 200)
+          return false;
+        const overflowY = getComputedStyle(el).overflowY;
+        return overflowY === "auto" || overflowY === "scroll";
+      });
+      candidates.sort((a, b) => b.scrollHeight - a.scrollHeight);
+      return candidates[0] ?? se ?? document.documentElement;
+    };
+    const scroller = findScroller();
+    const step = () => {
+      scroller.scrollTop += speed;
+      const atBottom =
+        scroller.scrollTop + scroller.clientHeight >=
+        scroller.scrollHeight - 4;
+      if (atBottom) {
+        setAutoScroll(false);
+        return;
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const index = Number(entry.target.id.replace("verse-", ""));
+            if (!Number.isNaN(index)) setCurrent(index);
+          }
+        }
+      },
+      { rootMargin: "-42% 0px -52% 0px" },
+    );
+    document
+      .querySelectorAll("[id^='verse-']")
+      .forEach((el) => observer.observe(el));
+
+    const startedAt = Date.now();
+    const stop = () => {
+      // Ignore the tap that started it (and any jitter right after).
+      if (Date.now() - startedAt > 700) setAutoScroll(false);
+    };
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchmove", stop, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchmove", stop);
+    };
+  }, [autoScroll, focusMode, prefs.scrollSpeed]);
+
+  const toggleBookmark = (index: number) => {
+    setBookmarks((prev) =>
+      prev.includes(index)
+        ? prev.filter((b) => b !== index)
+        : [...prev, index].sort((a, b) => a - b),
+    );
+  };
+
+  const tapJaap = () => {
+    navigator.vibrate?.(10);
+    setJaap((prev) => {
+      const next = prev.count + 1;
+      if (next >= MALA) {
+        setJaapNotice(
+          `🙏 One mala complete! ${prev.rounds + 1} ${prev.rounds + 1 === 1 ? "round" : "rounds"} today.`,
+        );
+        navigator.vibrate?.([40, 60, 40]);
+        return { ...prev, count: 0, rounds: prev.rounds + 1 };
+      }
+      setJaapNotice("");
+      return { ...prev, count: next };
+    });
+  };
+
+  const toggleListen = (verse: Verse) => {
+    if (!("speechSynthesis" in window)) {
+      setNotice("Listening is not supported on this device.");
+      return;
+    }
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(
+      `${verse.hindi[0]} ${verse.hindi[1]}`,
+    );
+    utter.lang = "hi-IN";
+    utter.rate = 0.82;
+    const hindiVoice = window.speechSynthesis
+      .getVoices()
+      .find((v) => v.lang.toLowerCase().startsWith("hi"));
+    if (hindiVoice) utter.voice = hindiVoice;
+    utter.onend = () => setSpeaking(false);
+    utter.onerror = () => setSpeaking(false);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+    setSpeaking(true);
+  };
+
+  const meaningText = (verse: Verse, lang: "hi" | "en" | "pa"): string =>
+    lang === "hi"
+      ? (meaningsHi[verse.label] ?? verse.meaning)
+      : lang === "pa"
+        ? (meaningsPa[verse.label] ?? verse.meaning)
+        : verse.meaning;
+
+  // Download / share the full path as a PDF, using the script and arth
+  // choices picked in the PDF panel. Built on the device (see pdf.ts).
+  const handlePdf = async (share: boolean) => {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    setPdfNotice("");
+    setPdfError("");
+    try {
+      const arthLangs: ("hi" | "en" | "pa")[] =
+        pdfArth === "off"
+          ? []
+          : pdfArth === "hi-en"
+            ? ["hi", "en"]
+            : [pdfArth];
+      const verses: PdfVerse[] = ALL_VERSES.map((entry) => ({
+        title: verseTitle(entry.verse),
+        badge: badgeText(entry.verse),
+        section: entry.section,
+        hindi: pdfScript === "en" ? null : entry.verse.hindi,
+        roman: pdfScript === "hi" ? null : entry.verse.roman,
+        meanings: arthLangs.map((lang) => ({
+          lang,
+          label:
+            lang === "hi" ? "अर्थ:" : lang === "pa" ? "ਅਰਥ:" : "Meaning:",
+          text: meaningText(entry.verse, lang),
+        })),
+      }));
+      const scriptLabel =
+        pdfScript === "hi"
+          ? "Hindi path"
+          : pdfScript === "en"
+            ? "path in English letters"
+            : "Hindi + English path";
+      const arthLabel =
+        pdfArth === "off"
+          ? "path only"
+          : pdfArth === "hi-en"
+            ? "with Hindi + English arth"
+            : pdfArth === "hi"
+              ? "with Hindi arth"
+              : pdfArth === "pa"
+                ? "with Punjabi arth"
+                : "with English meaning";
+      const blob = await generateChalisaPdf({
+        verses,
+        imageSrc: hanumanImg,
+        subtitle: `By Goswami Tulsidas · ${scriptLabel} · ${arthLabel}`,
+      });
+      const file = new File([blob], "hanuman-chalisa.pdf", {
+        type: "application/pdf",
+      });
+      if (share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Shri Hanuman Chalisa",
+          text: "Shri Hanuman Chalisa — full path PDF 🙏",
+        });
+        setPdfNotice("PDF shared 🙏 Jai Hanuman!");
+      } else {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "hanuman-chalisa.pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+        setPdfNotice(
+          share
+            ? "Sharing is not available here, so the PDF was downloaded instead. You can send the file from your downloads."
+            : "PDF downloaded 🙏 You will find hanuman-chalisa.pdf in your downloads.",
+        );
+      }
+    } catch (error) {
+      // The person closed the share sheet — not an error.
+      if (error instanceof DOMException && error.name === "AbortError") {
+        setPdfNotice("");
+      } else {
+        setPdfError("The PDF could not be made on this device. Please try again.");
+      }
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
+  const openPdfPanel = () => {
+    setPanel("pdf");
+    requestAnimationFrame(() => {
+      document
+        .getElementById("features")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
+  const meaningPara = (verse: Verse, lang: "hi" | "en" | "pa", large = false) => (
+    <p
+      lang={lang}
+      className={`mt-2 leading-relaxed text-[var(--text)] opacity-85 ${
+        large ? "text-lg" : "text-base"
+      } ${
+        lang === "hi" ? "font-devanagari" : lang === "pa" ? "font-gurmukhi" : ""
+      }`}
+    >
+      <span className="font-semibold text-[var(--maroon)]">
+        {lang === "hi"
+          ? "अर्थ: "
+          : lang === "pa"
+            ? "ਅਰਥ: "
+            : "Meaning: "}
+      </span>
+      {meaningText(verse, lang)}
+    </p>
+  );
+
+  const verseBody = (verse: Verse, large = false) => (
+    <>
+      {prefs.scriptMode !== "en" && (
+        <p
+          lang="hi"
+          className="font-devanagari leading-relaxed text-[var(--text)]"
+          style={{ fontSize: large ? "1.65rem" : verseFontSize }}
+        >
+          {verse.hindi[0]}
+          <br />
+          {verse.hindi[1]}
+        </p>
+      )}
+      {prefs.scriptMode !== "hi" && (
+        <p
+          className={
+            prefs.scriptMode === "en"
+              ? "leading-relaxed text-[var(--text)]"
+              : `mt-1.5 leading-relaxed text-[var(--dim)] ${large ? "text-lg" : "text-base"}`
+          }
+          style={
+            prefs.scriptMode === "en"
+              ? { fontSize: large ? "1.45rem" : verseFontSize }
+              : undefined
+          }
+        >
+          {verse.roman[0]}
+          <br />
+          {verse.roman[1]}
+        </p>
+      )}
+      {prefs.meaningLang === "hi-en" ? (
+        <>
+          {meaningPara(verse, "hi", large)}
+          {meaningPara(verse, "en", large)}
+        </>
+      ) : (
+        prefs.meaningLang !== "off" &&
+        meaningPara(verse, prefs.meaningLang, large)
+      )}
+    </>
+  );
+
+  const bookmarkButton = (index: number) => {
+    const marked = bookmarks.includes(index);
+    const entry = ALL_VERSES[index] ?? FALLBACK_ENTRY;
+    return (
+      <button
+        type="button"
+        aria-pressed={marked}
+        aria-label={`${marked ? "Remove bookmark from" : "Bookmark"} ${verseTitle(entry.verse)}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleBookmark(index);
+        }}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl ${
+          marked ? "text-[var(--accent)]" : "text-[var(--dim)] opacity-60"
+        }`}
+      >
+        <span aria-hidden="true">{marked ? "★" : "☆"}</span>
+      </button>
+    );
+  };
+
+  const panelButton = (
+    id: Exclude<Panel, null>,
+    icon: string,
+    title: string,
+    subtitle: string,
+  ) => (
+    <button
+      type="button"
+      aria-expanded={panel === id}
+      onClick={() => setPanel(panel === id ? null : id)}
+      className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left"
+    >
+      <span aria-hidden="true" className="text-xl">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[17px] font-semibold">{title}</span>
+        <span className="block text-[15px] leading-snug text-[var(--dim)]">{subtitle}</span>
+      </span>
+      <span
+        aria-hidden="true"
+        className={`text-lg text-[var(--dim)] transition-transform ${panel === id ? "rotate-180" : ""}`}
+      >
+        ▾
+      </span>
+    </button>
+  );
+
+  const switchRow = (
+    label: string,
+    checked: boolean,
+    onToggle: () => void,
+  ) => (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-base">{label}</span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={onToggle}
+        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
+          checked ? "bg-[var(--accent)]" : "bg-[var(--border)]"
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${
+            checked ? "left-7" : "left-1"
+          }`}
+        />
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-[var(--bg)]" />
+
+      <main className="mx-auto w-full max-w-2xl px-4 pb-10">
+        {/* Compact hero */}
+        <figure className="mt-3 flex items-center gap-4">
+          <img
+            src={hanumanImg}
+            alt="Painting of Hanuman ji kneeling with one hand raised in blessing, against a background of the words Ram Ram"
+            className="h-28 w-28 shrink-0 rounded-[var(--radius)] object-cover object-[center_12%] shadow-md sm:h-32 sm:w-32"
+          />
+          <figcaption className="min-w-0">
+            <span
+              lang="hi"
+              className="font-devanagari block text-2xl leading-snug text-[var(--maroon)]"
+            >
+              ॥ श्री हनुमान चालीसा ॥
+            </span>
+            <span className="mt-1 block text-[15px] leading-relaxed text-[var(--dim)]">
+              By Goswami Tulsidas · full path with arth in Hindi, English,
+              Punjabi — or Hindi + English mix
+            </span>
+          </figcaption>
+        </figure>
+
+        {/* Daily reminder banner */}
+        {showReminder && (
+          <div
+            role="status"
+            className="mt-4 flex items-center gap-3 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] px-4 py-3"
+          >
+            <span aria-hidden="true" className="text-xl">
+              ⏰
+            </span>
+            <p className="min-w-0 flex-1 text-sm">
+              <strong>Time for today's path 🙏</strong>
+              <span className="block text-[var(--dim)]">
+                You set a reminder for {prefs.reminderTime}. No recitation
+                counted yet today.
+              </span>
+            </p>
+            <button
+              type="button"
+              aria-label="Dismiss reminder for today"
+              onClick={() => {
+                setReminderDismissed(true);
+                try {
+                  localStorage.setItem(REMINDER_DISMISSED_KEY, today);
+                } catch {
+                  // ignore
+                }
+              }}
+              className="min-h-10 shrink-0 px-2 text-sm font-medium text-[var(--dim)] underline"
+            >
+              Later
+            </button>
+          </div>
+        )}
+
+        {/* Daily counter — slim */}
+        <section
+          aria-label="Daily recitation counter"
+          className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4"
+        >
+          <div className="flex items-center gap-4">
+            <div className="shrink-0 text-center">
+              <p className="text-5xl font-semibold leading-none text-[var(--accent)]">
+                {stats.isPending ? "–" : todayCount}
+              </p>
+              <p className="mt-1 text-sm font-medium text-[var(--dim)]">
+                your recitations today
+              </p>
+            </div>
+            <div className="min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() => handleAdjust(1)}
+                disabled={adjust.isPending || stats.isPending}
+                className="min-h-12 w-full rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
+              >
+                Completed one recitation 🙏
+              </button>
+              <p className="mt-2 text-center text-sm text-[var(--dim)]">
+                Streak:{" "}
+                <strong className="text-[var(--text)]">
+                  {stats.isPending
+                    ? "–"
+                    : `${streakDays} ${streakDays === 1 ? "day" : "days"}`}
+                </strong>{" "}
+                · Total:{" "}
+                <strong className="text-[var(--text)]">
+                  {stats.isPending ? "–" : totalCount}
+                </strong>
+              </p>
+              <p className="mt-1 text-center text-sm text-[var(--dim)]">
+                Your own counter — everyone counts separately.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-3">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <span className="font-medium">
+                {todayCount >= prefs.dailyGoal
+                  ? `🎉 Daily goal complete (${prefs.dailyGoal})`
+                  : `Daily goal: ${todayCount} / ${prefs.dailyGoal}`}
+              </span>
+              <span
+                role="group"
+                aria-label="Set daily goal"
+                className="flex gap-1"
+              >
+                {GOAL_OPTIONS.map((goal) => (
+                  <button
+                    key={goal}
+                    type="button"
+                    aria-pressed={prefs.dailyGoal === goal}
+                    aria-label={`Daily goal ${goal} recitations`}
+                    onClick={() => setPrefs((p) => ({ ...p, dailyGoal: goal }))}
+                    className={`min-h-10 min-w-9 rounded-full border px-1.5 text-[15px] font-semibold ${
+                      prefs.dailyGoal === goal
+                        ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                        : "border-[var(--border)] bg-[var(--bg)] text-[var(--dim)]"
+                    }`}
+                  >
+                    {goal}
+                  </button>
+                ))}
+              </span>
+            </div>
+            <div
+              aria-hidden="true"
+              className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--border)]"
+            >
+              <div
+                className="h-full rounded-full bg-[var(--accent)] transition-all"
+                style={{
+                  width: `${Math.min(100, (todayCount / prefs.dailyGoal) * 100)}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          {notice && (
+            <p role="status" className="mt-3 text-center text-sm text-[var(--dim)]">
+              {notice}
+            </p>
+          )}
+          {stats.isError && (
+            <p role="alert" className="mt-3 text-center text-sm text-[var(--maroon)]">
+              Your counts could not be loaded.{" "}
+              <button
+                type="button"
+                className="font-semibold underline"
+                onClick={() => stats.refetch()}
+              >
+                Try again
+              </button>
+            </p>
+          )}
+
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
+            <button
+              type="button"
+              aria-expanded={showHistory}
+              onClick={() => setShowHistory(!showHistory)}
+              className="min-h-11 px-1 text-[15px] font-medium text-[var(--dim)]"
+            >
+              Recent days {showHistory ? "▴" : "▾"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              disabled={
+                resetToday.isPending || todayCount === 0 || stats.isPending
+              }
+              className="min-h-11 px-1 text-[15px] font-medium text-[var(--dim)] underline disabled:opacity-40"
+            >
+              Reset today
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAdjust(-1)}
+              disabled={
+                adjust.isPending || todayCount === 0 || stats.isPending
+              }
+              className="min-h-11 px-1 text-[15px] font-medium text-[var(--dim)] underline disabled:opacity-40"
+            >
+              Undo one
+            </button>
+          </div>
+          {confirmReset && (
+            <div
+              role="alertdialog"
+              aria-label="Confirm reset of today's recitation count"
+              className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--bg)] px-3 py-2"
+            >
+              <p className="min-w-0 flex-1 text-sm">
+                Reset today's count ({todayCount}) to 0? Past days stay as
+                they are.
+              </p>
+              <span className="flex shrink-0 gap-2">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  disabled={resetToday.isPending}
+                  className="min-h-10 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                >
+                  {resetToday.isPending ? "Resetting…" : "Yes, reset"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  disabled={resetToday.isPending}
+                  className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+              </span>
+            </div>
+          )}
+          {showHistory &&
+            (historyRows.length > 0 ? (
+              <ul className="space-y-1 pb-1 text-sm">
+                {historyRows.map((row) => (
+                  <li key={row.day} className="flex justify-between">
+                    <span>{prettyDay(row.day, today)}</span>
+                    <span className="font-medium">
+                      {row.count} {row.count === 1 ? "time" : "times"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pb-1 text-sm text-[var(--dim)]">
+                No recitations counted yet. Finish the path and tap the button
+                above.
+              </p>
+            ))}
+        </section>
+
+        {/* Features — dropdowns, one open at a time */}
+        <section
+          id="features"
+          aria-label="Features"
+          className="mt-4 scroll-mt-4 divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]"
+        >
+          <div>
+            {panelButton(
+              "pdf",
+              "⬇️",
+              "Download PDF",
+              "Save the full path as a PDF file on your phone",
+            )}
+            {panel === "pdf" && (
+              <div className="space-y-4 px-4 pb-5">
+                <p className="text-base leading-relaxed text-[var(--dim)]">
+                  Keep the whole path on your phone as a PDF file. Pick the
+                  script and arth you want in the file — it starts from your
+                  current reading settings.
+                </p>
+                <div>
+                  <label
+                    htmlFor="pdf-script"
+                    className="text-[15px] font-medium text-[var(--dim)]"
+                  >
+                    Path script in the PDF
+                  </label>
+                  <select
+                    id="pdf-script"
+                    value={pdfScript}
+                    onChange={(e) =>
+                      setPdfScript(e.target.value as ScriptMode)
+                    }
+                    className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                  >
+                    {PDF_SCRIPT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="pdf-arth"
+                    className="text-[15px] font-medium text-[var(--dim)]"
+                  >
+                    Arth (meaning) in the PDF
+                  </label>
+                  <select
+                    id="pdf-arth"
+                    value={pdfArth}
+                    onChange={(e) =>
+                      setPdfArth(e.target.value as MeaningLang)
+                    }
+                    className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                  >
+                    {PDF_ARTH_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {pdfError && (
+                  <p role="alert" className="text-base text-[var(--maroon)]">
+                    {pdfError}
+                  </p>
+                )}
+                {pdfNotice && (
+                  <p
+                    role="status"
+                    className="text-base font-medium text-[var(--maroon)]"
+                  >
+                    {pdfNotice}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  aria-label="Download the PDF file now"
+                  onClick={() => handlePdf(false)}
+                  disabled={pdfBusy}
+                  className="min-h-12 w-full rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3.5 text-[17px] font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                >
+                  {pdfBusy ? "Making your PDF…" : "⬇ Download PDF"}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Share the PDF file"
+                  onClick={() => handlePdf(true)}
+                  disabled={pdfBusy}
+                  className="min-h-12 w-full rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--bg)] px-4 py-3 text-base font-semibold text-[var(--accent)] disabled:opacity-60"
+                >
+                  Share PDF (WhatsApp, etc.)
+                </button>
+                <p className="text-sm leading-relaxed text-[var(--dim)]">
+                  The PDF is made on your phone — no internet needed. It
+                  also looks good on A4 paper.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div>
+            {panelButton(
+              "video",
+              "🎬",
+              "Full Chalisa video",
+              "Whole path in one video · Hariharan · T-Series",
+            )}
+            {panel === "video" && (
+              <div className="px-4 pb-4">
+                <div className="relative aspect-video w-full overflow-hidden rounded-[var(--radius)] bg-black">
+                  <iframe
+                    src="https://www.youtube.com/embed/AETFvQonfV8"
+                    title="Shree Hanuman Chalisa full video — Gulshan Kumar, Hariharan, T-Series Bhakti Sagar"
+                    className="absolute inset-0 h-full w-full border-0"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                </div>
+                <a
+                  href="https://youtu.be/AETFvQonfV8"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block text-sm font-medium text-[var(--accent)] underline"
+                >
+                  Watch on YouTube ↗
+                </a>
+              </div>
+            )}
+          </div>
+
+          <div>
+            {panelButton(
+              "options",
+              "⚙️",
+              "Reading options",
+              `Arth: ${MEANING_OPTIONS.find((o) => o.value === prefs.meaningLang)?.label ?? ""} · reminder ${prefs.reminderOn ? prefs.reminderTime : "off"}`,
+            )}
+            {panel === "options" && (
+              <div className="space-y-5 px-4 pb-5">
+                <div>
+                  <label
+                    htmlFor="arth-lang"
+                    className="text-[15px] font-medium text-[var(--dim)]"
+                  >
+                    Arth (meaning) language
+                  </label>
+                  <select
+                    id="arth-lang"
+                    value={prefs.meaningLang}
+                    onChange={(e) =>
+                      setPrefs((p) => ({
+                        ...p,
+                        meaningLang: e.target.value as MeaningLang,
+                      }))
+                    }
+                    className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                  >
+                    {MEANING_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1.5 text-sm text-[var(--dim)]">
+                    {prefs.meaningLang === "off"
+                      ? "Path only — no arth, so you can recite straight through."
+                      : prefs.meaningLang === "hi-en"
+                        ? "Mix — Hindi arth and English meaning, both shown under every verse."
+                        : "Arth is shown under every verse."}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-[15px] font-medium text-[var(--dim)]">
+                    Path script — Hindi, English or both
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="Path script"
+                    className="mt-1.5 grid grid-cols-3 gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] p-1"
+                  >
+                    {SCRIPT_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={prefs.scriptMode === option.value}
+                        onClick={() =>
+                          setPrefs((p) => ({ ...p, scriptMode: option.value }))
+                        }
+                        className={`min-h-11 rounded-full px-2 py-2 text-sm font-semibold transition-colors ${
+                          prefs.scriptMode === option.value
+                            ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                            : "text-[var(--dim)]"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-base">Text size</span>
+                  <span className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Smaller text"
+                      disabled={prefs.fontStep === 0}
+                      onClick={() =>
+                        setPrefs((p) => ({
+                          ...p,
+                          fontStep: Math.max(0, p.fontStep - 1),
+                        }))
+                      }
+                      className="min-h-11 min-w-11 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 text-sm font-semibold text-[var(--dim)] disabled:opacity-40"
+                    >
+                      A−
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Bigger text"
+                      disabled={prefs.fontStep === FONT_SIZES.length - 1}
+                      onClick={() =>
+                        setPrefs((p) => ({
+                          ...p,
+                          fontStep: Math.min(FONT_SIZES.length - 1, p.fontStep + 1),
+                        }))
+                      }
+                      className="min-h-11 min-w-11 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 text-base font-semibold text-[var(--dim)] disabled:opacity-40"
+                    >
+                      A+
+                    </button>
+                  </span>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="scroll-speed"
+                    className="text-[15px] font-medium text-[var(--dim)]"
+                  >
+                    Auto-scroll speed
+                  </label>
+                  <select
+                    id="scroll-speed"
+                    value={prefs.scrollSpeed}
+                    onChange={(e) =>
+                      setPrefs((p) => ({
+                        ...p,
+                        scrollSpeed: Number(e.target.value),
+                      }))
+                    }
+                    className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                  >
+                    <option value={0}>Slow</option>
+                    <option value={1}>Medium</option>
+                    <option value={2}>Fast</option>
+                  </select>
+                </div>
+
+                <div className="border-t border-[var(--border)] pt-4">
+                  {switchRow("Daily reminder", prefs.reminderOn, () =>
+                    setPrefs((p) => ({ ...p, reminderOn: !p.reminderOn })),
+                  )}
+                  {prefs.reminderOn && (
+                    <div className="mt-3">
+                      <label
+                        htmlFor="reminder-time"
+                        className="text-[15px] font-medium text-[var(--dim)]"
+                      >
+                        Remind me at
+                      </label>
+                      <input
+                        id="reminder-time"
+                        aria-label="Remind me at"
+                        type="time"
+                        value={prefs.reminderTime}
+                        onChange={(e) =>
+                          setPrefs((p) => ({
+                            ...p,
+                            reminderTime: e.target.value || "07:00",
+                          }))
+                        }
+                        className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                      />
+                      <p className="mt-1.5 text-sm text-[var(--dim)]">
+                        After this time, the app shows a reminder here until
+                        you count today's first recitation.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div>
+            {panelButton(
+              "jaap",
+              "📿",
+              "Jaap mala counter",
+              jaap.count > 0 || jaap.rounds > 0
+                ? `Today: ${jaap.count} / ${MALA}${jaap.rounds > 0 ? ` · ${jaap.rounds} ${jaap.rounds === 1 ? "mala" : "malas"} done` : ""}`
+                : "Tap for each jaap · 108 = one mala",
+            )}
+            {panel === "jaap" && (
+              <div className="px-4 pb-5 text-center">
+                <p className="text-sm text-[var(--dim)]">
+                  Say the name, tap the circle. One mala is {MALA} jaap.
+                </p>
+                <button
+                  type="button"
+                  onClick={tapJaap}
+                  aria-label={`Jaap counter, ${jaap.count} of ${MALA}. Tap to count one jaap`}
+                  className="mx-auto mt-4 flex h-40 w-40 flex-col items-center justify-center rounded-full border-4 border-[var(--accent)] bg-[var(--bg)] shadow-inner transition-transform active:scale-95"
+                >
+                  <span className="text-5xl font-semibold leading-none text-[var(--accent)]">
+                    {jaap.count}
+                  </span>
+                  <span className="mt-1 text-sm text-[var(--dim)]">
+                    of {MALA} · tap 🙏
+                  </span>
+                </button>
+                <div
+                  aria-hidden="true"
+                  className="mx-auto mt-4 h-2 w-full max-w-xs overflow-hidden rounded-full bg-[var(--border)]"
+                >
+                  <div
+                    className="h-full rounded-full bg-[var(--accent)] transition-all"
+                    style={{ width: `${(jaap.count / MALA) * 100}%` }}
+                  />
+                </div>
+                <p className="mt-2 text-sm text-[var(--dim)]">
+                  {jaap.rounds > 0
+                    ? `${jaap.rounds} ${jaap.rounds === 1 ? "mala" : "malas"} completed today`
+                    : "No mala completed yet today"}
+                </p>
+                {jaapNotice && (
+                  <p role="status" className="mt-1 text-sm font-medium text-[var(--maroon)]">
+                    {jaapNotice}
+                  </p>
+                )}
+                {(jaap.count > 0 || jaap.rounds > 0) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setJaap({ day: today, count: 0, rounds: 0 });
+                      setJaapNotice("");
+                    }}
+                    className="mt-2 min-h-10 text-sm font-medium text-[var(--dim)] underline"
+                  >
+                    Reset jaap counter
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div>
+            {panelButton(
+              "bookmarks",
+              "★",
+              "Bookmarks",
+              bookmarks.length > 0
+                ? `${bookmarks.length} ${bookmarks.length === 1 ? "verse" : "verses"} saved`
+                : "Tap ☆ on any verse to save it here",
+            )}
+            {panel === "bookmarks" && (
+              <div className="px-4 pb-4">
+                {bookmarks.length === 0 ? (
+                  <p className="text-sm text-[var(--dim)]">
+                    No bookmarks yet. Tap the ☆ beside any verse in the path
+                    and it will be saved here for quick opening.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-[var(--border)]">
+                    {bookmarks.map((index) => {
+                      const entry = ALL_VERSES[index] ?? FALLBACK_ENTRY;
+                      return (
+                        <li key={index} className="flex items-center gap-2 py-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPanel(null);
+                              if (focusMode) goToVerse(index);
+                              else goToVerse(index, true);
+                            }}
+                            className="min-h-11 min-w-0 flex-1 text-left"
+                          >
+                            <span className="block text-sm font-semibold">
+                              {verseTitle(entry.verse)}
+                            </span>
+                            <span
+                              lang="hi"
+                              className="font-devanagari block truncate text-sm text-[var(--dim)]"
+                            >
+                              {entry.verse.hindi[0]}
+                            </span>
+                          </button>
+                          {bookmarkButton(index)}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+          <div>
+            {panelButton(
+              "feedback",
+              "💬",
+              "Feedback & suggestions",
+              feedback.data && feedback.data.items.length > 0
+                ? `${feedback.data.items.length} ${feedback.data.items.length === 1 ? "suggestion" : "suggestions"} · tell us what else you want`
+                : "Tell us what else you want in this app",
+            )}
+            {panel === "feedback" && (
+              <div className="px-4 pb-5">
+                <p className="text-sm text-[var(--dim)]">
+                  What else would you like in this app? Write your suggestion
+                  — it is saved on this device and shown in the list below.
+                </p>
+                <form
+                  className="mt-3 space-y-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (feedbackMessage.trim().length < 3) {
+                      setFeedbackError("Please write your suggestion first.");
+                      setFeedbackNotice("");
+                      return;
+                    }
+                    submitFeedback.mutate();
+                  }}
+                >
+                  <div>
+                    <label
+                      htmlFor="feedback-name"
+                      className="text-[15px] font-medium text-[var(--dim)]"
+                    >
+                      Your name (optional)
+                    </label>
+                    <input
+                      maxLength={40}
+                      id="feedback-name"
+                      value={feedbackName}
+                      onChange={(e) => setFeedbackName(e.target.value)}
+                      placeholder="e.g. Simran"
+                      className="mt-1.5 min-h-12 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="feedback-message"
+                      className="text-[15px] font-medium text-[var(--dim)]"
+                    >
+                      Your suggestion
+                    </label>
+                    <textarea
+                      maxLength={500}
+                      id="feedback-message"
+                      value={feedbackMessage}
+                      onChange={(e) => {
+                        setFeedbackMessage(e.target.value);
+                        if (feedbackError) setFeedbackError("");
+                      }}
+                      rows={3}
+                      placeholder="e.g. Please add Bajrang Baan also…"
+                      className="mt-1.5 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)]"
+                    />
+                    <p className="mt-1 text-right text-xs text-[var(--dim)]">
+                      {feedbackMessage.length} / 500
+                    </p>
+                  </div>
+                  {feedbackError && (
+                    <p role="alert" className="text-sm text-[var(--maroon)]">
+                      {feedbackError}
+                    </p>
+                  )}
+                  {feedbackNotice && (
+                    <p role="status" className="text-sm font-medium text-[var(--maroon)]">
+                      {feedbackNotice}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={submitFeedback.isPending}
+                    className="min-h-12 w-full rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                  >
+                    {submitFeedback.isPending
+                      ? "Saving…"
+                      : "Send suggestion 🙏"}
+                  </button>
+                </form>
+
+                <h3 className="mt-5 text-sm font-semibold text-[var(--dim)]">
+                  Your suggestions on this device
+                </h3>
+                {feedback.isPending ? (
+                  <p className="mt-2 text-sm text-[var(--dim)]">Loading…</p>
+                ) : feedback.isError ? (
+                  <p role="alert" className="mt-2 text-sm text-[var(--maroon)]">
+                    Suggestions could not be loaded.{" "}
+                    <button
+                      type="button"
+                      className="font-semibold underline"
+                      onClick={() => feedback.refetch()}
+                    >
+                      Try again
+                    </button>
+                  </p>
+                ) : feedback.data.items.length === 0 ? (
+                  <p className="mt-2 text-sm text-[var(--dim)]">
+                    No suggestions yet — yours can be the first.
+                  </p>
+                ) : (
+                  <ul className="mt-2 divide-y divide-[var(--border)]">
+                    {feedback.data.items.map((item) => (
+                      <li key={item.id} className="py-3">
+                        <p className="whitespace-pre-wrap text-base leading-relaxed">
+                          {item.message}
+                        </p>
+                        <p className="mt-1 flex items-center justify-between gap-2 text-xs text-[var(--dim)]">
+                          <span>
+                            {item.name ?? "Anonymous"} ·{" "}
+                            {new Date(item.createdAt).toLocaleDateString(
+                              undefined,
+                              { day: "numeric", month: "short", year: "numeric" },
+                            )}
+                          </span>
+                          {feedback.data.isOwner && (
+                            <button
+                              type="button"
+                              aria-label={`Remove suggestion by ${item.name ?? "Anonymous"}`}
+                              disabled={deleteFeedback.isPending}
+                              onClick={() => deleteFeedback.mutate(item.id)}
+                              className="min-h-10 shrink-0 px-2 text-sm font-medium underline disabled:opacity-40"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Path toolbar — sticky while reading */}
+        <div className="sticky top-0 z-10 -mx-4 mt-5 bg-[var(--bg)] px-4 pb-2 pt-2">
+          <div className="flex items-center gap-2">
+            <label className="sr-only" htmlFor="jump-verse">
+              Jump to verse
+            </label>
+            <select
+              id="jump-verse"
+              value={current}
+              onChange={(e) => {
+                const index = Number(e.target.value);
+                goToVerse(index, !focusMode);
+              }}
+              className="min-h-12 min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-base font-medium text-[var(--text)]"
+            >
+              {ALL_VERSES.map((entry, i) => (
+                <option key={i} value={i}>
+                  {verseTitle(entry.verse)} ({i + 1}/{ALL_VERSES.length})
+                  {bookmarks.includes(i) ? " ★" : ""}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              aria-pressed={focusMode}
+              onClick={() => {
+                setAutoScroll(false);
+                setPanel(null);
+                setFocusMode(!focusMode);
+                if (!focusMode) {
+                  requestAnimationFrame(() => {
+                    document
+                      .getElementById("focus-card")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  });
+                }
+              }}
+              className={`min-h-11 shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                focusMode
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+              }`}
+            >
+              {focusMode ? "☰ Full path" : "▶ One by one"}
+            </button>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <div
+              role="group"
+              aria-label="Path script: Hindi, English or both"
+              className="grid w-48 shrink-0 grid-cols-3 gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 sm:min-w-52 sm:flex-1"
+            >
+              {SCRIPT_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={prefs.scriptMode === option.value}
+                  onClick={() =>
+                    setPrefs((p) => ({ ...p, scriptMode: option.value }))
+                  }
+                  className={`min-h-11 whitespace-nowrap rounded-full px-0.5 py-1.5 text-sm font-semibold transition-colors ${
+                    prefs.scriptMode === option.value
+                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                      : "text-[var(--dim)]"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-pressed={prefs.meaningLang === "hi-en"}
+              aria-label="Hindi and English meaning mix: show both arth under every verse"
+              onClick={() =>
+                setPrefs((p) => ({
+                  ...p,
+                  meaningLang: p.meaningLang === "hi-en" ? "hi" : "hi-en",
+                }))
+              }
+              className={`min-h-11 shrink-0 rounded-full border px-2.5 py-2 text-[13px] font-semibold ${
+                prefs.meaningLang === "hi-en"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+              }`}
+            >
+              Arth mix
+            </button>
+            <button
+              type="button"
+              aria-pressed={prefs.meaningLang === "off"}
+              onClick={() => {
+                if (prefs.meaningLang !== "off") {
+                  lastArth.current = prefs.meaningLang;
+                  setPrefs((p) => ({ ...p, meaningLang: "off" }));
+                } else {
+                  setPrefs((p) => ({ ...p, meaningLang: lastArth.current }));
+                }
+              }}
+              className={`min-h-11 shrink-0 rounded-full border px-2.5 py-2 text-[13px] font-semibold ${
+                prefs.meaningLang === "off"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+              }`}
+            >
+              Path only
+            </button>
+          </div>
+          <div
+            aria-hidden="true"
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--border)]"
+          >
+            <div
+              className="h-full rounded-full bg-[var(--accent)] transition-all"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="min-w-0 truncate text-sm text-[var(--dim)]">
+              {verseTitle(currentEntry.verse)} · verse {current + 1} of{" "}
+              {ALL_VERSES.length}
+              {!focusMode && " · tap a verse to mark your place"}
+            </p>
+            <span className="flex shrink-0 gap-1.5">
+              <button
+                type="button"
+                aria-label="Reset recitation to the first verse"
+                disabled={current === 0}
+                onClick={() => {
+                  setAutoScroll(false);
+                  goToVerse(0, !focusMode);
+                }}
+                className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[13px] font-semibold text-[var(--text)] disabled:opacity-40"
+              >
+                ↺ Start again
+              </button>
+              {!focusMode && (
+                <button
+                  type="button"
+                  aria-pressed={autoScroll}
+                  onClick={() => setAutoScroll(!autoScroll)}
+                  className={`min-h-10 rounded-full border px-3 py-1 text-[13px] font-semibold ${
+                    autoScroll
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                  }`}
+                >
+                  {autoScroll ? "⏸ Stop scroll" : "▶ Auto-scroll"}
+                </button>
+              )}
+            </span>
+          </div>
+        </div>
+
+        {focusMode ? (
+          /* One-by-one recite mode */
+          <section
+            id="focus-card"
+            aria-label="Recite one verse at a time"
+            className="mt-2 scroll-mt-32 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5"
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const start = touchStartX.current;
+              const end = e.changedTouches[0]?.clientX;
+              touchStartX.current = null;
+              if (start == null || end == null) return;
+              if (start - end > 48) goToVerse(current + 1);
+              else if (end - start > 48) goToVerse(current - 1);
+            }}
+          >
+            <div className="relative text-center">
+              <p>
+                <span lang="hi" className="font-devanagari text-lg text-[var(--maroon)]">
+                  {currentEntry.section}
+                </span>
+                <span className="block text-sm font-medium text-[var(--dim)]">
+                  {verseTitle(currentEntry.verse)}
+                </span>
+              </p>
+              <span className="absolute right-0 top-0">{bookmarkButton(current)}</span>
+            </div>
+            <div className="py-6 text-center">{verseBody(currentEntry.verse, true)}</div>
+
+            <div className="pb-5 text-center">
+              <button
+                type="button"
+                aria-pressed={speaking}
+                onClick={() => toggleListen(currentEntry.verse)}
+                className={`min-h-11 rounded-full border px-5 py-2 text-sm font-semibold ${
+                  speaking
+                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                    : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                }`}
+              >
+                {speaking ? "⏹ Stop listening" : "🔊 Listen to this verse"}
+              </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Jump to a verse"
+              className="flex flex-wrap justify-center gap-1.5 pb-5"
+            >
+              {ALL_VERSES.map((entry, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Go to ${verseTitle(entry.verse)}`}
+                  aria-current={i === current ? "true" : undefined}
+                  onClick={() => goToVerse(i)}
+                  className="flex h-10 w-8 min-h-0 items-center justify-center"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`block h-4 w-4 rounded-full transition-all ${
+                      i === current
+                        ? "scale-125 bg-[var(--accent)] ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--surface)]"
+                        : i < current
+                          ? "bg-[var(--gold)]"
+                          : "bg-[var(--border)]"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => goToVerse(current - 1)}
+                disabled={current === 0}
+                className="min-h-12 flex-1 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-base font-medium disabled:opacity-40"
+              >
+                ← Previous
+              </button>
+              {current < ALL_VERSES.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => goToVerse(current + 1)}
+                  className="min-h-12 flex-1 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)]"
+                >
+                  Next →
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleAdjust(1);
+                    goToVerse(0);
+                  }}
+                  disabled={adjust.isPending}
+                  className="min-h-12 flex-1 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                >
+                  Complete 🙏
+                </button>
+              )}
+            </div>
+            <p className="mt-3 text-center text-sm text-[var(--dim)]">
+              Swipe left / right, or use the buttons, to move through the path.
+            </p>
+            {current === ALL_VERSES.length - 1 && (
+              <p
+                lang="hi"
+                className="font-devanagari pt-3 text-center text-xl text-[var(--accent)]"
+              >
+                जय श्री राम 🙏 जय हनुमान
+              </p>
+            )}
+          </section>
+        ) : (
+          /* Full path list */
+          <section aria-label="Hanuman Chalisa text">
+            {ALL_VERSES.map((entry, i) => {
+              const showHeading =
+                i === 0 || ALL_VERSES[i - 1]?.section !== entry.section;
+              const isCurrent = i === current;
+              return (
+                <div key={i}>
+                  {showHeading && (
+                    <h2 className="pt-5 text-center">
+                      <span
+                        lang="hi"
+                        className="font-devanagari text-xl text-[var(--maroon)]"
+                      >
+                        {entry.section}
+                      </span>
+                    </h2>
+                  )}
+                  <article
+                    id={`verse-${i}`}
+                    onClick={() => setCurrent(i)}
+                    className={`cursor-pointer rounded-[var(--radius)] px-3 py-4 transition-colors ${
+                      isCurrent
+                        ? "bg-[var(--surface)] shadow-sm ring-2 ring-[var(--accent)]"
+                        : ""
+                    } ${i > 0 && !showHeading ? "border-t border-[var(--border)]" : ""}`}
+                  >
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        aria-label={`Mark ${verseTitle(entry.verse)} as current verse`}
+                        aria-current={isCurrent ? "true" : undefined}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCurrent(i);
+                        }}
+                        className={`mt-1 flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full px-1 text-sm font-semibold ${
+                          isCurrent
+                            ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                            : "bg-[var(--maroon)] text-[#fff7ea]"
+                        }`}
+                      >
+                        {badgeText(entry.verse)}
+                      </button>
+                      <div className="min-w-0 flex-1">{verseBody(entry.verse)}</div>
+                      {bookmarkButton(i)}
+                    </div>
+                  </article>
+                </div>
+              );
+            })}
+
+            <p
+              lang="hi"
+              className="font-devanagari pt-6 text-center text-xl text-[var(--accent)]"
+            >
+              जय श्री राम 🙏 जय हनुमान
+            </p>
+            <div className="mx-auto max-w-md pt-5 text-center">
+              <button
+                type="button"
+                onClick={openPdfPanel}
+                className="min-h-12 w-full rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)]"
+              >
+                ⬇ Download this path as PDF
+              </button>
+              <p className="pt-2 text-sm text-[var(--dim)]">
+                Keep it on your phone and read anytime, even offline.
+              </p>
+            </div>
+            <p className="mx-auto max-w-md pt-4 text-center text-[15px] leading-relaxed text-[var(--dim)]">
+              Many devotees recite the Chalisa every day, especially on Tuesdays
+              and Saturdays. Try “One by one” or auto-scroll above to recite
+              hands-free, then tap the counter at the top for each completed
+              recitation.
+            </p>
+          </section>
+        )}
+      </main>
+
+      {celebrate > 0 && (
+        <div
+          key={celebrate}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
+          onAnimationEnd={() => setCelebrate(0)}
+        >
+          {Array.from({ length: 24 }, (_, i) => (
+            <span
+              key={i}
+              className="petal"
+              style={{
+                left: `${(i * 41) % 100}%`,
+                animationDelay: `${(i % 8) * 0.12}s`,
+                fontSize: `${14 + (i % 4) * 5}px`,
+              }}
+            >
+              {i % 3 === 0 ? "🌼" : i % 3 === 1 ? "🌸" : "🪔"}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
