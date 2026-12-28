@@ -1348,7 +1348,7 @@ export function App() {
                 type="button"
                 onClick={() => handleAdjust(1)}
                 disabled={adjust.isPending || stats.isPending}
-                aria-label="Path Done — tap after completing the path"
+                aria-label="Recitation Done — tap after completing the path"
                 aria-describedby="path-done-hint"
                 className="complete-btn group relative min-h-12 w-full overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-5 py-2.5 text-[15px] font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-12px_var(--accent)] active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:w-auto sm:text-base"
               >
@@ -1356,7 +1356,7 @@ export function App() {
                   <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
                     <Icon name="check" size={17} strokeWidth={2.8} />
                   </span>
-                  Path Done 🙏
+                  Recitation Done 🙏
                 </span>
               </button>
               <p
