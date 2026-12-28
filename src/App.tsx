@@ -829,8 +829,9 @@ export function App() {
       </div>
     ) : null;
 
-  const NAV_ITEMS: { view: Panel; icon: IconName; label: string; sub: string }[] = [
+  const NAV_ITEMS: { view: Panel; icon: IconName; label: string; sub: string; counter?: boolean }[] = [
     { view: null, icon: "book", label: "Read the Path", sub: "Doha & chaupais" },
+    { view: null, icon: "check", label: "Recitation Counter", sub: `Today: ${todayCount} · tap to count`, counter: true },
     { view: "pdf", icon: "download", label: "Download PDF", sub: "Save path on your phone" },
     { view: "video", icon: "video", label: "Watch Full Video", sub: "Whole Chalisa in one video" },
     { view: "jaap", icon: "mala", label: "Jaap Mala", sub: "108 jaap counter" },
@@ -892,25 +893,31 @@ export function App() {
       {menuOpen && (
         <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="absolute inset-0 h-full w-full bg-black/40 backdrop-blur-[2px]" />
-          <nav aria-label="App menu" className="drawer-in absolute left-0 top-0 flex h-full w-[86vw] max-w-[320px] flex-col overflow-y-auto rounded-r-[28px] bg-[var(--surface)] shadow-2xl sm:max-w-[360px]">
-            <div className="relative overflow-hidden p-5 pb-4">
-              <img src={hanumanImg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[72%_center] opacity-25" />
-              <div className="relative flex items-center gap-3">
-              <img src={hanumanImg} alt="" className="h-14 w-14 rounded-2xl object-cover object-[72%_18%] shadow-[var(--card-shadow)]" />
+          <nav aria-label="App menu" className="drawer-in absolute left-0 top-0 flex h-[100dvh] w-[86vw] max-w-[320px] flex-col overflow-y-auto overscroll-contain rounded-r-[28px] bg-[var(--surface)] shadow-2xl sm:max-w-[360px]">
+            <div className="shrink-0 border-b border-[var(--border)] bg-[var(--tint)]/60 px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
+              <div className="flex items-center gap-3">
+              <img src={hanumanImg} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover object-[72%_18%] shadow-[var(--card-shadow)]" />
               <div className="min-w-0 flex-1">
-                <p lang="hi" className="font-devanagari truncate text-lg font-bold text-[var(--maroon)]">श्री हनुमान चालीसा</p>
+                <p lang="hi" className="font-devanagari text-lg font-bold leading-snug text-[var(--maroon)]">श्री हनुमान चालीसा</p>
                 <p className="text-sm text-[var(--dim)]">Little Heart Studio</p>
               </div>
               <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface)]/90 shadow-[var(--card-shadow)]"><Icon name="close" size={18} /></button>
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)]"><Icon name="close" size={18} /></button>
               </div>
             </div>
-            <ul className="flex-1 space-y-1 p-3">
+            <ul className="flex-1 shrink-0 space-y-1 p-3">
               {NAV_ITEMS.map((item) => (
                 <li key={item.label}>
-                  <button type="button" onClick={() => openView(item.view)}
-                    aria-current={panel === item.view && item.label !== "Reminder" ? "page" : undefined}
-                    className={`flex min-h-[60px] w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors ${panel === item.view && item.label !== "Reminder" ? "bg-[var(--tint)]" : "hover:bg-[var(--tint)]/60"}`}>
+                  <button type="button" onClick={() => {
+                      openView(item.view);
+                      if (item.counter) {
+                        requestAnimationFrame(() => {
+                          document.getElementById("recitation-counter")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        });
+                      }
+                    }}
+                    aria-current={panel === item.view && item.label !== "Reminder" && !item.counter ? "page" : undefined}
+                    className={`flex min-h-[60px] w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors ${panel === item.view && item.label !== "Reminder" && !item.counter ? "bg-[var(--tint)]" : "hover:bg-[var(--tint)]/60"}`}>
                     <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent)]"><Icon name={item.icon} size={21} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[17px] font-semibold">{item.label}</span>
@@ -921,7 +928,7 @@ export function App() {
                 </li>
               ))}
             </ul>
-            <p className="m-3 rounded-2xl bg-[var(--tint)] p-4 text-center text-sm text-[var(--dim)]">
+            <p className="m-3 shrink-0 rounded-2xl bg-[var(--tint)] p-4 text-center text-sm text-[var(--dim)]">
               <span className="font-devanagari text-base text-[var(--maroon)]">जय श्री राम</span><br />Streak: {streakDays} {streakDays === 1 ? "day" : "days"} · Total: {totalCount}
             </p>
           </nav>
@@ -938,25 +945,25 @@ export function App() {
           </div>
         )}
         {panel === null && (<>
-        <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:items-start lg:gap-6 xl:gap-8">
-        {/* Compact hero */}
-        <figure className="mt-2 min-w-0">
+        {/* Full home banner */}
+        <figure className="relative mt-2 overflow-hidden rounded-[28px] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)]">
           <img
             src={hanumanImg}
             alt="Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration"
-            className="h-56 w-full rounded-[28px] object-cover object-[68%_center] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)] min-[400px]:h-64 sm:h-80 lg:h-[24rem] xl:h-[26rem]"
+            className="h-64 w-full object-cover object-[68%_32%] min-[400px]:h-72 sm:h-96 lg:h-[28rem] xl:h-[30rem]"
           />
-          <figcaption className="pt-3 text-center">
-            <span lang="hi" className="font-devanagari block text-[clamp(1.65rem,6vw,2.75rem)] leading-snug text-[var(--maroon)]">
+          <figcaption className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgba(58,20,2,0.72)_55%,rgba(58,20,2,0.88))] px-4 pb-4 pt-16 text-center sm:pb-5">
+            <span lang="hi" className="font-devanagari block text-[clamp(1.65rem,6vw,2.75rem)] leading-snug text-[#fff7ea] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]">
               ॥ श्री हनुमान चालीसा ॥
             </span>
-            <span className="mt-1 block text-[15px] text-[var(--dim)]">
-              By Goswami Tulsidas
+            <span className="mt-0.5 block text-[15px] font-medium text-[#ffe9c9]">
+              By Goswami Tulsidas · Little Heart Studio
             </span>
           </figcaption>
         </figure>
 
-        <div className="min-w-0 lg:pt-2">
+        {/* Reminder + counter sit with the path below the banner, not beside it */}
+        <div className="mx-auto w-full max-w-3xl">
         {/* Daily reminder banner */}
         {showReminder && (
           <div
@@ -993,8 +1000,9 @@ export function App() {
 
         {/* Daily counter — slim */}
         <section
+          id="recitation-counter"
           aria-label="Daily recitation counter"
-          className="mt-4 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 sm:p-5 lg:mt-0"
+          className="mt-4 scroll-mt-24 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 sm:p-5"
         >
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="shrink-0 text-center">
@@ -1178,7 +1186,6 @@ export function App() {
             ))}
           </>)}
         </section>
-        </div>
         </div>
         </>)}
 
