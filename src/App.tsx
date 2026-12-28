@@ -1333,19 +1333,39 @@ export function App() {
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleAdjust(1)}
-              disabled={adjust.isPending || stats.isPending}
-              className="complete-btn group relative col-span-2 min-h-12 w-full overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-5 py-2.5 text-[15px] font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-12px_var(--accent)] active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:col-span-1 sm:w-auto sm:text-base"
-            >
-              <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-2 whitespace-nowrap">
-                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
-                  <Icon name="check" size={16} />
-                </span>
-                Completed one recitation 🙏
+            {/* Short, clear label. Desktop gets a hover/focus tooltip;
+                mobile (no hover) gets the same hint as small text under
+                the button so people know to tap it after the path. */}
+            <div className="group/pathdone relative col-span-2 sm:col-span-1">
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute right-0 top-full z-20 mt-2 hidden -translate-y-1 whitespace-nowrap rounded-full bg-[#3b1d0e] px-3.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-[0_12px_28px_-10px_rgba(59,29,14,0.65)] transition-all duration-200 group-hover/pathdone:translate-y-0 group-hover/pathdone:opacity-100 group-focus-within/pathdone:translate-y-0 group-focus-within/pathdone:opacity-100 sm:block"
+              >
+                <span aria-hidden="true" className="absolute -top-1 right-[84px] h-2.5 w-2.5 rotate-45 bg-[#3b1d0e]" />
+                <span className="relative">Tap after completing the path</span>
               </span>
-            </button>
+              <button
+                type="button"
+                onClick={() => handleAdjust(1)}
+                disabled={adjust.isPending || stats.isPending}
+                aria-label="Path Done — tap after completing the path"
+                aria-describedby="path-done-hint"
+                className="complete-btn group relative min-h-12 w-full overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-5 py-2.5 text-[15px] font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-12px_var(--accent)] active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:w-auto sm:text-base"
+              >
+                <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-2 whitespace-nowrap">
+                  <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
+                    <Icon name="check" size={16} />
+                  </span>
+                  Path Done 🙏
+                </span>
+              </button>
+              <p
+                id="path-done-hint"
+                className="mt-1.5 whitespace-nowrap text-center text-xs font-medium leading-snug text-[var(--dim)] sm:hidden"
+              >
+                Tap after completing the path
+              </p>
+            </div>
           </div>
 
             {/* Streak / Total / Goal — one slim row */}
