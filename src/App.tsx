@@ -962,7 +962,7 @@ export function App() {
         )}
         {panel === null && (<>
         {/* Full home banner */}
-        <figure className="relative mt-2 overflow-hidden rounded-[28px] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)]">
+        <figure className="rise-in relative mt-2 overflow-hidden rounded-[28px] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)]">
           <img
             src={hanumanImg}
             alt="Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration"
@@ -989,32 +989,34 @@ export function App() {
           </figcaption>
         </figure>
 
-        {/* Quick feature cards */}
-        <nav aria-label="Quick features" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {/* Quick feature cards — compact icon tiles in one row on mobile */}
+        <nav aria-label="Quick features" className="mt-3 grid grid-cols-4 gap-2 sm:mt-4 sm:gap-3">
           {([
-            { view: "pdf" as Panel, icon: "download" as IconName, label: "Download PDF", sub: "Save the path on your phone" },
-            { view: "video" as Panel, icon: "video" as IconName, label: "Watch Video", sub: "Whole Chalisa in one video" },
-            { view: "jaap" as Panel, icon: "mala" as IconName, label: "Jaap Mala", sub: "108 jaap counter" },
-            { view: "bookmarks" as Panel, icon: "bookmark" as IconName, label: "Bookmarks", sub: bookmarks.length ? `${bookmarks.length} saved verse${bookmarks.length === 1 ? "" : "s"}` : "Your saved verses" },
-          ]).map((card) => (
+            { view: "pdf" as Panel, icon: "download" as IconName, label: "Download PDF", shortLabel: "PDF", sub: "Save the path on your phone" },
+            { view: "video" as Panel, icon: "video" as IconName, label: "Watch Video", shortLabel: "Video", sub: "Whole Chalisa in one video" },
+            { view: "jaap" as Panel, icon: "mala" as IconName, label: "Jaap Mala", shortLabel: "Jaap", sub: "108 jaap counter" },
+            { view: "bookmarks" as Panel, icon: "bookmark" as IconName, label: "Bookmarks", shortLabel: "Saved", sub: bookmarks.length ? `${bookmarks.length} saved verse${bookmarks.length === 1 ? "" : "s"}` : "Your saved verses" },
+          ]).map((card, i) => (
             <button
               key={card.label}
               type="button"
               onClick={() => openView(card.view)}
               aria-label={`${card.label} — ${card.sub}`}
-              className="group relative overflow-hidden rounded-[20px] bg-[var(--surface)] p-4 text-left shadow-[var(--card-shadow)] ring-1 ring-[var(--border)]/70 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_34px_-16px_rgba(180,83,9,0.5)] active:scale-[0.98] sm:p-5"
+              style={{ animationDelay: `${80 + i * 70}ms` }}
+              className="rise-in group relative flex min-h-[5.25rem] flex-col items-center justify-center overflow-hidden rounded-[18px] bg-[var(--surface)] px-1.5 py-3 text-center shadow-[var(--card-shadow)] ring-1 ring-[var(--border)]/70 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_34px_-16px_rgba(180,83,9,0.5)] active:scale-[0.96] sm:min-h-0 sm:items-start sm:rounded-[20px] sm:p-4 sm:text-left lg:p-5"
             >
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--accent),var(--accent-2))] opacity-80" />
-              <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_8px_18px_-8px_var(--accent)] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110">
-                <Icon name={card.icon} size={21} />
+              <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_8px_18px_-8px_var(--accent)] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110 group-active:scale-95 sm:h-11 sm:w-11">
+                <Icon name={card.icon} size={20} />
               </span>
-              <span className="mt-3 flex items-center gap-1 text-[16px] font-bold leading-snug">
-                {card.label}
-                <span aria-hidden="true" className="text-[var(--accent)] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
+              <span className="mt-2 flex items-center gap-1 text-[12.5px] font-bold leading-tight sm:mt-3 sm:text-[16px] sm:leading-snug">
+                <span className="sm:hidden">{card.shortLabel}</span>
+                <span className="hidden sm:inline">{card.label}</span>
+                <span aria-hidden="true" className="hidden text-[var(--accent)] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100 sm:inline-flex">
                   <Icon name="chevron" size={15} />
                 </span>
               </span>
-              <span className="mt-0.5 block text-sm leading-snug text-[var(--dim)]">{card.sub}</span>
+              <span className="mt-0.5 hidden text-sm leading-snug text-[var(--dim)] sm:block">{card.sub}</span>
             </button>
           ))}
         </nav>
@@ -1059,7 +1061,8 @@ export function App() {
         <section
           id="recitation-counter"
           aria-label="Daily recitation counter"
-          className="mt-4 scroll-mt-24 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 sm:p-5"
+          style={{ animationDelay: "380ms" }}
+          className="rise-in mt-4 scroll-mt-24 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 sm:p-5"
         >
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="shrink-0 text-center">
@@ -1857,11 +1860,12 @@ export function App() {
               <Icon name="chevronDown" size={18} />
             </span>
           </button>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          {/* Row 1: language/script · Row 2: Arth mix + Path only together */}
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <div
               role="group"
               aria-label="Path script: Hindi, English or both"
-              className="grid min-w-[11rem] flex-1 grid-cols-3 gap-1 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] p-1 sm:min-w-52"
+              className="grid w-full grid-cols-3 gap-1 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] p-1 sm:w-auto sm:min-w-52 sm:flex-1"
             >
               {SCRIPT_OPTIONS.map((option) => (
                 <button
@@ -1871,7 +1875,7 @@ export function App() {
                   onClick={() =>
                     setPrefs((p) => ({ ...p, scriptMode: option.value }))
                   }
-                  className={`min-h-11 whitespace-nowrap rounded-full px-0.5 py-1.5 text-sm font-semibold transition-colors ${
+                  className={`min-h-11 whitespace-nowrap rounded-full px-0.5 py-1.5 text-sm font-semibold transition-all duration-150 active:scale-[0.97] ${
                     prefs.scriptMode === option.value
                       ? "bg-[var(--accent)] text-[var(--on-accent)]"
                       : "text-[var(--dim)]"
@@ -1881,6 +1885,7 @@ export function App() {
                 </button>
               ))}
             </div>
+            <div className="grid grid-cols-2 gap-2 sm:contents">
             <button
               type="button"
               aria-pressed={prefs.meaningLang === "hi-en"}
@@ -1891,7 +1896,7 @@ export function App() {
                   meaningLang: p.meaningLang === "hi-en" ? "hi" : "hi-en",
                 }))
               }
-              className={`min-h-11 min-w-[7rem] flex-1 rounded-full border px-2.5 py-2 text-[13px] font-semibold sm:flex-none ${
+              className={`min-h-11 w-full rounded-full border px-2.5 py-2 text-[13px] font-semibold transition-all duration-150 active:scale-[0.97] sm:w-auto sm:min-w-[7rem] ${
                 prefs.meaningLang === "hi-en"
                   ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
@@ -1910,7 +1915,7 @@ export function App() {
                   setPrefs((p) => ({ ...p, meaningLang: lastArth.current }));
                 }
               }}
-              className={`min-h-11 min-w-[7rem] flex-1 rounded-full border px-2.5 py-2 text-[13px] font-semibold sm:flex-none ${
+              className={`min-h-11 w-full rounded-full border px-2.5 py-2 text-[13px] font-semibold transition-all duration-150 active:scale-[0.97] sm:w-auto sm:min-w-[7rem] ${
                 prefs.meaningLang === "off"
                   ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
@@ -1918,6 +1923,7 @@ export function App() {
             >
               Path only
             </button>
+            </div>
           </div>
           <div
             aria-hidden="true"
@@ -1929,10 +1935,12 @@ export function App() {
             />
           </div>
           <div className="mt-1 flex items-center justify-between gap-2">
-            <p className="min-w-0 truncate text-sm text-[var(--dim)]">
+            <p className="min-w-0 flex-1 truncate text-sm text-[var(--dim)]">
               {verseTitle(currentEntry.verse)} · verse {current + 1} of{" "}
               {ALL_VERSES.length}
-              {!focusMode && " · tap a verse to mark your place"}
+              {!focusMode && (
+                <span className="hidden sm:inline"> · tap a verse to mark your place</span>
+              )}
             </p>
             <span className="flex shrink-0 gap-1.5">
               <button
@@ -1943,7 +1951,7 @@ export function App() {
                   setAutoScroll(false);
                   goToVerse(0, !focusMode);
                 }}
-                className="min-h-10 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-3 py-1 text-[13px] font-semibold text-[var(--text)] disabled:opacity-40"
+                className="min-h-10 whitespace-nowrap rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-2.5 py-1 text-[13px] font-semibold text-[var(--text)] transition-transform duration-150 active:scale-[0.97] disabled:opacity-40 sm:px-3"
               >
 <span className="inline-flex items-center gap-1.5"><Icon name="restart" size={15} />Start again</span>
               </button>
@@ -1952,7 +1960,7 @@ export function App() {
                   type="button"
                   aria-pressed={autoScroll}
                   onClick={() => setAutoScroll(!autoScroll)}
-                  className={`min-h-10 rounded-full border px-3 py-1 text-[13px] font-semibold ${
+                  className={`min-h-10 whitespace-nowrap rounded-full border px-2.5 py-1 text-[13px] font-semibold transition-all duration-150 active:scale-[0.97] sm:px-3 ${
                     autoScroll
                       ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                       : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
