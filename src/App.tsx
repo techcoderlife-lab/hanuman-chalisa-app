@@ -57,6 +57,8 @@ interface Prefs {
   scrollSpeed: number; // 0 slow, 1 medium, 2 fast
   reminderOn: boolean;
   reminderTime: string; // "HH:MM"
+  listenSpeed: number; // 0 slow, 1 normal
+  listenVoice: string; // voice name, "" = auto best voice
 }
 
 const MEANING_OPTIONS: { value: MeaningLang; label: string }[] = [
@@ -75,6 +77,55 @@ const REMINDER_DISMISSED_KEY = "hanuman-chalisa-reminder-dismissed";
 const FONT_SIZES = ["1.125rem", "1.3rem", "1.5rem", "1.75rem"];
 const SCROLL_SPEEDS = [0.55, 1.05, 1.8]; // px per animation frame
 const MALA = 108;
+const LISTEN_RATES = [0.76, 0.88]; // slow, normal — calm recitation pace
+
+// Score a device voice so Listen picks the most natural one available.
+// Voice quality depends on the phone/browser; neural/online voices from
+// Google and Microsoft and Apple's Hindi voice sound far better than the
+// plain default, so they rank highest.
+function voiceScore(voice: SpeechSynthesisVoice, lang: string): number {
+  const name = voice.name.toLowerCase();
+  const voiceLang = voice.lang.toLowerCase().replace("_", "-");
+  let score = 0;
+  if (voiceLang === lang.toLowerCase()) score += 40;
+  else if (voiceLang.startsWith(lang.slice(0, 2).toLowerCase())) score += 25;
+  else return -1;
+  if (name.includes("natural") || name.includes("neural")) score += 30;
+  if (name.includes("online")) score += 18;
+  if (name.includes("google")) score += 22;
+  if (name.includes("microsoft")) score += 16;
+  if (name.includes("premium") || name.includes("enhanced")) score += 14;
+  if (name.includes("swara") || name.includes("lekha")) score += 12;
+  if (name.includes("madhur") || name.includes("heera") || name.includes("ravi")) score += 8;
+  if (!voice.localService) score += 6; // online voices are usually clearer
+  if (voice.default) score += 2;
+  return score;
+}
+
+function pickVoice(
+  voices: SpeechSynthesisVoice[],
+  lang: string,
+  preferredName: string,
+): SpeechSynthesisVoice | undefined {
+  const ranked = voices
+    .map((voice) => ({ voice, score: voiceScore(voice, lang) }))
+    .filter((entry) => entry.score >= 0)
+    .sort((a, b) => b.score - a.score);
+  if (preferredName) {
+    const chosen = ranked.find((entry) => entry.voice.name === preferredName);
+    if (chosen) return chosen.voice;
+  }
+  return ranked[0]?.voice;
+}
+
+function voiceLabel(voice: SpeechSynthesisVoice): string {
+  return voice.name
+    .replace(/^Microsoft\s+/i, "")
+    .replace(/^Google\s+/i, "Google ")
+    .replace(/\s*Online\s*\(Natural\)/i, " (natural)")
+    .replace(/\s*-\s*(Hindi|English)\s*\(India\)/i, "")
+    .trim();
+}
 
 // All 43 verses in reciting order, each tagged with its section.
 const ALL_VERSES: { verse: Verse; section: string }[] = [
@@ -106,6 +157,8 @@ function loadPrefs(): Prefs {
     scrollSpeed: 0,
     reminderOn: false,
     reminderTime: "07:00",
+    listenSpeed: 1,
+    listenVoice: "",
   };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
@@ -135,6 +188,9 @@ function loadPrefs(): Prefs {
           /^\d{2}:\d{2}$/.test(parsed.reminderTime)
             ? parsed.reminderTime
             : defaults.reminderTime,
+        listenSpeed: parsed.listenSpeed === 0 ? 0 : 1,
+        listenVoice:
+          typeof parsed.listenVoice === "string" ? parsed.listenVoice : "",
       };
     }
   } catch {
@@ -345,7 +401,12 @@ export function App() {
   // Arth choice to restore when "Path only" is switched back off, so a
   // Hindi+English mix selection is not lost by toggling recite mode.
   const lastArth = useRef<MeaningLang>("hi");
-  const [speaking, setSpeaking] = useState(false);
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
+  const [speakingLine, setSpeakingLine] = useState<number | null>(null);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const speechToken = useRef(0);
+  const speechTimer = useRef<number | null>(null);
+  const speaking = speakingIndex !== null;
   const [celebrate, setCelebrate] = useState(0);
   const [feedbackName, setFeedbackName] = useState("");
   const [feedbackMessage, setFeedbackMessage] = useState("");
@@ -403,10 +464,39 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
+  // Load device voices (they often arrive async via voiceschanged).
   useEffect(() => {
+    if (!("speechSynthesis" in window)) return;
+    const load = () => setVoices(window.speechSynthesis.getVoices());
+    load();
+    window.speechSynthesis.addEventListener("voiceschanged", load);
+    return () =>
+      window.speechSynthesis.removeEventListener("voiceschanged", load);
+  }, []);
+
+  const stopListening = () => {
+    speechToken.current += 1;
+    if (speechTimer.current !== null) {
+      window.clearTimeout(speechTimer.current);
+      speechTimer.current = null;
+    }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    setSpeaking(false);
-  }, [current, focusMode]);
+    setSpeakingIndex(null);
+    setSpeakingLine(null);
+  };
+
+  // Moving to another verse stops the voice; starting Listen on the
+  // current verse does not.
+  useEffect(() => {
+    if (speakingIndex !== null && speakingIndex !== current) stopListening();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current]);
+
+  // Stop the voice when leaving the page.
+  useEffect(() => () => {
+    speechToken.current += 1;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, []);
 
   const stats = useQuery({
     queryKey: ["stats", today],
@@ -644,31 +734,93 @@ export function App() {
     });
   };
 
-  const toggleListen = (verse: Verse) => {
+  // Speak a verse line by line with a short pause between lines, using
+  // the best natural voice on the device (Hindi for the Devanagari path,
+  // Indian English for the English-letter path).
+  const speakLines = (lines: string[], lang: string, index: number | null) => {
+    const voice = pickVoice(
+      voices.length ? voices : window.speechSynthesis.getVoices(),
+      lang,
+      prefs.listenVoice,
+    );
+    const token = ++speechToken.current;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
+    setSpeakingIndex(index);
+    const speakLine = (lineIndex: number) => {
+      if (speechToken.current !== token) return;
+      if (lineIndex >= lines.length) {
+        setSpeakingIndex(null);
+        setSpeakingLine(null);
+        return;
+      }
+      setSpeakingLine(lineIndex);
+      const utter = new SpeechSynthesisUtterance(lines[lineIndex]);
+      utter.lang = lang;
+      if (voice) utter.voice = voice;
+      utter.rate = LISTEN_RATES[prefs.listenSpeed] ?? LISTEN_RATES[1]!;
+      utter.pitch = 0.96;
+      utter.volume = 1;
+      const next = () => {
+        if (speechToken.current !== token) return;
+        speechTimer.current = window.setTimeout(
+          () => speakLine(lineIndex + 1),
+          380,
+        );
+      };
+      utter.onend = next;
+      utter.onerror = (event) => {
+        if (event.error === "canceled" || event.error === "interrupted") return;
+        next();
+      };
+      window.speechSynthesis.speak(utter);
+    };
+    speakLine(0);
+    return voice;
+  };
+
+  const toggleListen = (verse: Verse, index: number) => {
+    if (!("speechSynthesis" in window)) {
+      setNotice("Listening is not supported on this device.");
+      return;
+    }
+    if (speakingIndex === index) {
+      stopListening();
+      return;
+    }
+    setCurrent(index);
+    if (prefs.scriptMode === "en") {
+      speakLines([...verse.roman], "en-IN", index);
+    } else {
+      speakLines([...verse.hindi], "hi-IN", index);
+    }
+  };
+
+  const testVoice = () => {
     if (!("speechSynthesis" in window)) {
       setNotice("Listening is not supported on this device.");
       return;
     }
     if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
+      stopListening();
       return;
     }
-    const utter = new SpeechSynthesisUtterance(
-      `${verse.hindi[0]} ${verse.hindi[1]}`,
-    );
-    utter.lang = "hi-IN";
-    utter.rate = 0.82;
-    const hindiVoice = window.speechSynthesis
-      .getVoices()
-      .find((v) => v.lang.toLowerCase().startsWith("hi"));
-    if (hindiVoice) utter.voice = hindiVoice;
-    utter.onend = () => setSpeaking(false);
-    utter.onerror = () => setSpeaking(false);
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utter);
-    setSpeaking(true);
+    if (prefs.scriptMode === "en") {
+      speakLines(["Jai Hanuman gyan gun sagar"], "en-IN", -1);
+    } else {
+      speakLines(["जय हनुमान ज्ञान गुन सागर।"], "hi-IN", -1);
+    }
   };
+
+  // Voices offered in Reading Options for the current script.
+  const listenLang = prefs.scriptMode === "en" ? "en-IN" : "hi-IN";
+  const listenVoices = voices
+    .map((voice) => ({ voice, score: voiceScore(voice, listenLang) }))
+    .filter((entry) => entry.score >= 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 8)
+    .map((entry) => entry.voice);
+  const activeVoice = pickVoice(voices, listenLang, prefs.listenVoice);
 
   const meaningText = (verse: Verse, lang: "hi" | "en" | "pa"): string =>
     lang === "hi"
@@ -784,7 +936,12 @@ export function App() {
     </p>
   );
 
-  const verseBody = (verse: Verse, large = false) => (
+  const verseBody = (verse: Verse, large = false, index?: number) => {
+    const lineClass = (line: number) =>
+      speakingIndex === index && speakingLine === line
+        ? "speaking-line rounded-lg bg-[var(--tint)] px-1.5 -mx-1.5 text-[var(--maroon)]"
+        : "px-1.5 -mx-1.5";
+    return (
     <>
       {prefs.scriptMode !== "en" && (
         <p
@@ -792,9 +949,9 @@ export function App() {
           className="font-devanagari leading-relaxed text-[var(--text)]"
           style={{ fontSize: large ? "clamp(1.4rem, 5.5vw, 1.85rem)" : verseFontSize }}
         >
-          {verse.hindi[0]}
+          <span className={lineClass(0)}>{verse.hindi[0]}</span>
           <br />
-          {verse.hindi[1]}
+          <span className={lineClass(1)}>{verse.hindi[1]}</span>
         </p>
       )}
       {prefs.scriptMode !== "hi" && (
@@ -810,9 +967,9 @@ export function App() {
               : undefined
           }
         >
-          {verse.roman[0]}
+          <span className={prefs.scriptMode === "en" ? lineClass(0) : undefined}>{verse.roman[0]}</span>
           <br />
-          {verse.roman[1]}
+          <span className={prefs.scriptMode === "en" ? lineClass(1) : undefined}>{verse.roman[1]}</span>
         </p>
       )}
       {prefs.meaningLang === "hi-en" ? (
@@ -825,7 +982,35 @@ export function App() {
         meaningPara(verse, prefs.meaningLang, large)
       )}
     </>
-  );
+    );
+  };
+
+  const listenButton = (index: number) => {
+    const entry = ALL_VERSES[index] ?? FALLBACK_ENTRY;
+    const isSpeaking = speakingIndex === index;
+    return (
+      <button
+        type="button"
+        aria-pressed={isSpeaking}
+        aria-label={`${isSpeaking ? "Stop listening to" : "Listen to"} ${verseTitle(entry.verse)}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleListen(entry.verse, index);
+        }}
+        className={`flex h-11 w-10 shrink-0 items-center justify-center rounded-full transition-all active:scale-95 sm:w-11 ${
+          isSpeaking
+            ? "bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_6px_16px_-6px_var(--accent)]"
+            : "text-[var(--dim)] opacity-70 hover:bg-[var(--tint)] hover:text-[var(--accent)] hover:opacity-100"
+        }`}
+      >
+        {isSpeaking ? (
+          <span aria-hidden="true" className="eq-bars"><span /><span /><span /></span>
+        ) : (
+          <Icon name="volume" size={20} />
+        )}
+      </button>
+    );
+  };
 
   const bookmarkButton = (index: number) => {
     const marked = bookmarks.includes(index);
@@ -871,7 +1056,7 @@ export function App() {
     { view: "video", icon: "video", label: "Watch Full Video", sub: "Whole Chalisa in one video" },
     { view: "jaap", icon: "mala", label: "Jaap Mala", sub: "108 jaap counter" },
     { view: "bookmarks", icon: "bookmark", label: "Bookmarks", sub: bookmarks.length ? `${bookmarks.length} saved` : "Your saved verses" },
-    { view: "options", icon: "sliders", label: "Reading Options", sub: "Arth, text size, auto-scroll" },
+    { view: "options", icon: "sliders", label: "Reading Options", sub: "Arth, text size, listen voice" },
     { view: "options", icon: "bell", label: "Reminder", sub: prefs.reminderOn ? `Daily at ${prefs.reminderTime}` : "Daily path reminder" },
     { view: "feedback", icon: "chat", label: "Feedback", sub: "Tell us what else you want" },
   ];
@@ -1627,6 +1812,113 @@ export function App() {
                   </div>
                 </div>
 
+                <div className="border-t border-[var(--border)] pt-4">
+                  <p className="flex items-center gap-2 text-[15px] font-semibold">
+                    <span className="text-[var(--accent)]"><Icon name="volume" size={18} /></span>
+                    Listen voice
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+                    The voice comes from your phone or browser. We pick the
+                    clearest {prefs.scriptMode === "en" ? "Indian English" : "Hindi"} voice
+                    on your device automatically.
+                  </p>
+
+                  <p className="mt-4 text-[15px] font-medium text-[var(--dim)]">Voice speed</p>
+                  <div role="group" aria-label="Listen voice speed" className="mt-1.5 grid grid-cols-2 gap-1 rounded-full bg-[var(--tint)] p-1">
+                    {["Slow", "Normal"].map((label, i) => (
+                      <button
+                        key={label}
+                        type="button"
+                        aria-pressed={prefs.listenSpeed === i}
+                        onClick={() => setPrefs((p) => ({ ...p, listenSpeed: i }))}
+                        className={`min-h-11 rounded-full px-2 py-2 text-sm font-semibold transition-colors ${
+                          prefs.listenSpeed === i
+                            ? "bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_6px_14px_-6px_var(--accent)]"
+                            : "text-[var(--dim)]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <p className="mt-4 text-[15px] font-medium text-[var(--dim)]">Choose voice</p>
+                  <div role="group" aria-label="Listen voice" className="mt-2 space-y-2">
+                    <button
+                      type="button"
+                      aria-pressed={prefs.listenVoice === ""}
+                      onClick={() => setPrefs((p) => ({ ...p, listenVoice: "" }))}
+                      className={`flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-[15px] font-medium transition-all active:scale-[0.99] ${
+                        prefs.listenVoice === ""
+                          ? "bg-[var(--tint)] text-[var(--text)] ring-2 ring-[var(--accent)]"
+                          : "bg-[var(--bg)] text-[var(--dim)]"
+                      }`}
+                    >
+                      <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${prefs.listenVoice === "" ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--tint)] text-transparent"}`}>
+                        <Icon name="check" size={14} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        Auto — best voice
+                        {activeVoice && prefs.listenVoice === "" && (
+                          <span className="block text-[13px] font-normal text-[var(--dim)]">
+                            Now using: {voiceLabel(activeVoice)}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                    {listenVoices.map((voice) => (
+                      <button
+                        key={`${voice.name}-${voice.lang}`}
+                        type="button"
+                        aria-pressed={prefs.listenVoice === voice.name}
+                        onClick={() => setPrefs((p) => ({ ...p, listenVoice: voice.name }))}
+                        className={`flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-[15px] font-medium transition-all active:scale-[0.99] ${
+                          prefs.listenVoice === voice.name
+                            ? "bg-[var(--tint)] text-[var(--text)] ring-2 ring-[var(--accent)]"
+                            : "bg-[var(--bg)] text-[var(--dim)]"
+                        }`}
+                      >
+                        <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${prefs.listenVoice === voice.name ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--tint)] text-transparent"}`}>
+                          <Icon name="check" size={14} />
+                        </span>
+                        <span className="min-w-0 flex-1 truncate">{voiceLabel(voice)}</span>
+                        <span className="shrink-0 text-[12px] font-semibold uppercase tracking-wide opacity-70">{voice.lang}</span>
+                      </button>
+                    ))}
+                    {listenVoices.length === 0 && (
+                      <p className="rounded-2xl bg-[var(--bg)] px-4 py-3 text-sm leading-relaxed text-[var(--dim)]">
+                        No {prefs.scriptMode === "en" ? "Indian English" : "Hindi"} voice was
+                        found on this device, so Listen will use the device's
+                        default voice. Installing a Hindi voice in your phone's
+                        text-to-speech settings will make it much clearer.
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-pressed={speaking}
+                    onClick={testVoice}
+                    className={`mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-semibold transition-all active:scale-[0.99] ${
+                      speaking
+                        ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                        : "bg-[var(--tint)] text-[var(--text)]"
+                    }`}
+                  >
+                    {speaking ? (
+                      <span aria-hidden="true" className="eq-bars"><span /><span /><span /></span>
+                    ) : (
+                      <Icon name="volume" size={18} />
+                    )}
+                    {speaking ? "Stop" : "Test this voice"}
+                  </button>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
+                    Tip: for an even better voice, install a Hindi voice in
+                    your phone's text-to-speech settings — it will appear here
+                    automatically.
+                  </p>
+                </div>
+
                 <div id="reminder-section" className="scroll-mt-20 border-t border-[var(--border)] pt-4">
                   {switchRow("Daily reminder", prefs.reminderOn, () =>
                     setPrefs((p) => ({ ...p, reminderOn: !p.reminderOn })),
@@ -2130,7 +2422,7 @@ export function App() {
               </p>
               <span className="absolute right-0 top-0">{bookmarkButton(current)}</span>
             </div>
-            <div key={current} className="verse-in py-6 text-center">{verseBody(currentEntry.verse, true)}</div>
+            <div key={current} className="verse-in py-6 text-center">{verseBody(currentEntry.verse, true, current)}</div>
             <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-[var(--border)]">
               <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--gold),var(--accent))] transition-all duration-300" style={{ width: `${progressPct}%` }} />
             </div>
@@ -2141,16 +2433,28 @@ export function App() {
             <div className="pb-5 text-center">
               <button
                 type="button"
-                aria-pressed={speaking}
-                onClick={() => toggleListen(currentEntry.verse)}
+                aria-pressed={speakingIndex === current}
+                onClick={() => toggleListen(currentEntry.verse, current)}
                 className={`min-h-11 rounded-full border px-5 py-2 text-sm font-semibold ${
-                  speaking
-                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                  speakingIndex === current
+                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_8px_20px_-8px_var(--accent)]"
                     : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                 }`}
               >
-                <span className="inline-flex items-center gap-2"><Icon name={speaking ? "pause" : "volume"} size={18} />{speaking ? "Stop listening" : "Listen to this verse"}</span>
+                <span className="inline-flex items-center gap-2">
+                  {speakingIndex === current ? (
+                    <span aria-hidden="true" className="eq-bars"><span /><span /><span /></span>
+                  ) : (
+                    <Icon name="volume" size={18} />
+                  )}
+                  {speakingIndex === current ? "Stop listening" : "Listen to this verse"}
+                </span>
               </button>
+              {speakingIndex === current && activeVoice && (
+                <p className="pt-2 text-[13px] font-medium text-[var(--dim)]">
+                  Playing · {voiceLabel(activeVoice)} voice
+                </p>
+              )}
             </div>
 
             <div
@@ -2246,9 +2550,11 @@ export function App() {
                     id={`verse-${i}`}
                     onClick={() => setCurrent(i)}
                     className={`mb-2.5 cursor-pointer scroll-mt-[21rem] rounded-[var(--radius)] px-3.5 py-4 transition-all min-[480px]:scroll-mt-72 sm:px-5 sm:py-5 lg:px-6 ${
-                      isCurrent
-                        ? "bg-[var(--surface)] shadow-[var(--card-shadow)] ring-2 ring-[var(--accent)]"
-                        : "bg-[var(--surface)]/60 hover:bg-[var(--surface)]"
+                      speakingIndex === i
+                        ? "bg-[var(--surface)] shadow-[var(--card-shadow)] ring-2 ring-[var(--gold)]"
+                        : isCurrent
+                          ? "bg-[var(--surface)] shadow-[var(--card-shadow)] ring-2 ring-[var(--accent)]"
+                          : "bg-[var(--surface)]/60 hover:bg-[var(--surface)]"
                     }`}
                   >
                     <div className="flex gap-2 sm:gap-3">
@@ -2268,7 +2574,8 @@ export function App() {
                       >
                         {badgeText(entry.verse)}
                       </button>
-                      <div className="min-w-0 flex-1">{verseBody(entry.verse)}</div>
+                      <div className="min-w-0 flex-1">{verseBody(entry.verse, false, i)}</div>
+                      {listenButton(i)}
                       {bookmarkButton(i)}
                     </div>
                   </article>

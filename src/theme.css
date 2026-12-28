@@ -246,3 +246,22 @@ select {
   .stat-tile { transition: none; }
   .stat-tile:hover { transform: none; }
 }
+
+/* Listen: animated equalizer bars while a verse is playing */
+.eq-bars { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 16px; }
+.eq-bars span {
+  width: 3.5px; border-radius: 2px; background: currentColor;
+  animation: eq-bounce 0.9s ease-in-out infinite;
+}
+.eq-bars span:nth-child(1) { height: 60%; animation-delay: 0s; }
+.eq-bars span:nth-child(2) { height: 100%; animation-delay: 0.18s; }
+.eq-bars span:nth-child(3) { height: 45%; animation-delay: 0.36s; }
+@keyframes eq-bounce {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+.speaking-line { transition: background-color 0.25s ease, color 0.25s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .eq-bars span { animation: none; }
+  .speaking-line { transition: none; }
+}
