@@ -1144,7 +1144,7 @@ export function App() {
                     )}
                     <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent)] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110"><Icon name={item.icon} size={21} /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[17px] font-semibold">{item.label}</span>
+                      <span className="block whitespace-nowrap text-[17px] font-semibold">{item.label}</span>
                       <span className="block truncate text-sm text-[var(--dim)]">{item.sub}</span>
                     </span>
                     <span aria-hidden="true" className="text-[var(--accent)] opacity-40 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100"><Icon name="chevron" size={18} /></span>
@@ -1157,15 +1157,15 @@ export function App() {
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-[var(--surface)]/80 px-1 py-2">
                   <p className="text-lg font-bold leading-none text-[var(--accent)]">{todayCount}</p>
-                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">Today</p>
+                  <p className="mt-1 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">Today</p>
                 </div>
                 <div className="rounded-xl bg-[var(--surface)]/80 px-1 py-2">
                   <p className="text-lg font-bold leading-none text-[var(--accent)]">{streakDays}</p>
-                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">{streakDays === 1 ? "Day streak" : "Days streak"}</p>
+                  <p className="mt-1 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">Streak</p>
                 </div>
                 <div className="rounded-xl bg-[var(--surface)]/80 px-1 py-2">
                   <p className="text-lg font-bold leading-none text-[var(--accent)]">{totalCount}</p>
-                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">Total</p>
+                  <p className="mt-1 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">Total</p>
                 </div>
               </div>
             </div>
@@ -1216,7 +1216,7 @@ export function App() {
               <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#f5c26b]" />
               <span className="h-px flex-1 bg-[linear-gradient(90deg,#f5c26b,transparent)]" />
             </span>
-            <span lang="hi" className="font-devanagari mt-2.5 text-center text-[clamp(1.05rem,4.5vw,1.35rem)] font-semibold leading-snug text-[#ffe9c9] [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] lg:text-left">
+            <span lang="hi" className="font-devanagari mt-2.5 whitespace-nowrap text-center text-[clamp(1.05rem,4.5vw,1.35rem)] font-semibold leading-snug text-[#ffe9c9] [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] lg:text-left">
               जय श्री राम 🙏
             </span>
           </figcaption>
@@ -1242,7 +1242,7 @@ export function App() {
               <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_8px_18px_-8px_var(--accent)] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110 group-active:scale-95 sm:h-11 sm:w-11">
                 <Icon name={card.icon} size={20} />
               </span>
-              <span className="mt-2 flex items-center gap-1 text-[12.5px] font-bold leading-tight sm:mt-3 sm:text-[16px] sm:leading-snug">
+              <span className="mt-2 flex items-center gap-1 whitespace-nowrap text-[12.5px] font-bold leading-tight sm:mt-3 sm:text-[16px] sm:leading-snug">
                 <span className="sm:hidden">{card.shortLabel}</span>
                 <span className="hidden sm:inline">{card.label}</span>
                 <span aria-hidden="true" className="hidden text-[var(--accent)] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100 sm:inline-flex">
@@ -1303,11 +1303,11 @@ export function App() {
               <Icon name="mala" size={22} />
             </span>
             <div className="min-w-0">
-              <h2 className="text-xl font-extrabold leading-tight tracking-tight text-[var(--maroon)]">
+              <h2 className="whitespace-nowrap text-xl font-extrabold leading-tight tracking-tight text-[var(--maroon)]">
                 Your Counter
               </h2>
-              <p className="text-[13px] leading-snug text-[var(--dim)]">
-                Count every completed path, day by day 🙏
+              <p className="whitespace-nowrap text-[13px] leading-snug text-[var(--dim)]">
+                Count every completed path 🙏
               </p>
             </div>
           </div>
@@ -1325,7 +1325,7 @@ export function App() {
                   +1
                 </span>
               )}
-              <span className="text-sm font-semibold text-[var(--dim)]">
+              <span className="whitespace-nowrap text-sm font-semibold text-[var(--dim)]">
                 recitations today
               </span>
             </div>
@@ -1335,7 +1335,7 @@ export function App() {
               disabled={adjust.isPending || stats.isPending}
               className="complete-btn group relative mx-auto mt-3 block min-h-12 w-full max-w-md overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-4 py-2.5 text-[15px] font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-12px_var(--accent)] active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:text-base"
             >
-              <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-2">
+              <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-2 whitespace-nowrap">
                 <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
                   <Icon name="check" size={16} />
                 </span>
@@ -1356,10 +1356,10 @@ export function App() {
                     <Icon name={tile.icon} size={16} />
                   </span>
                   <span className="min-w-0 leading-none">
-                    <span className="block text-base font-extrabold leading-none">
+                    <span className="block whitespace-nowrap text-base font-extrabold leading-none">
                       {stats.isPending && tile.label !== "Daily goal" ? "–" : <AnimatedNumber value={tile.value} />}
                     </span>
-                    <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide text-[var(--dim)]">
+                    <span className="mt-0.5 block whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-[var(--dim)]">
                       {tile.short}
                     </span>
                   </span>
@@ -1370,10 +1370,10 @@ export function App() {
           {/* Daily goal bubbles */}
           <div className="relative mt-3 rounded-3xl bg-[linear-gradient(135deg,var(--tint),transparent)] p-3 sm:p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <h3 className="inline-flex items-center gap-2 text-[15px] font-bold sm:text-base">
+              <h3 className="inline-flex items-center gap-2 whitespace-nowrap text-[15px] font-bold sm:text-base">
                 <span aria-hidden="true" className="text-[var(--accent)]"><Icon name="sparkles" size={19} /></span>
                 {todayCount >= prefs.dailyGoal
-                  ? "Daily goal complete — Jai Hanuman!"
+                  ? "Daily goal complete!"
                   : "Choose your daily goal"}
               </h3>
             </div>
@@ -1395,7 +1395,7 @@ export function App() {
                     }`}
                   >
                     {goal}
-                    <span className={`text-[9.5px] font-bold uppercase tracking-wide ${selected ? "opacity-90" : "opacity-70"}`}>
+                    <span className={`whitespace-nowrap text-[9.5px] font-bold uppercase tracking-wide ${selected ? "opacity-90" : "opacity-70"}`}>
                       {goal === 1 ? "path" : "paths"}
                     </span>
                     {reached && (
@@ -1440,14 +1440,14 @@ export function App() {
 
           {/* Counter details — always open, no accordion */}
           <div className="relative mt-3 border-t border-[var(--border)] pt-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--dim)]">Recent days</h3>
+            <div className="flex flex-nowrap items-center justify-between gap-2">
+              <h3 className="whitespace-nowrap text-sm font-bold uppercase tracking-wide text-[var(--dim)]">Recent days</h3>
               <span className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => handleAdjust(-1)}
                   disabled={adjust.isPending || todayCount === 0 || stats.isPending}
-                  className="min-h-9 rounded-full bg-[var(--tint)] px-3.5 text-[13px] font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-40"
+                  className="min-h-9 whitespace-nowrap rounded-full bg-[var(--tint)] px-3.5 text-[13px] font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-40"
                 >
                   Undo one
                 </button>
@@ -1455,7 +1455,7 @@ export function App() {
                   type="button"
                   onClick={() => setConfirmReset(true)}
                   disabled={resetToday.isPending || todayCount === 0 || stats.isPending}
-                  className="min-h-9 rounded-full bg-[var(--tint)] px-3.5 text-[13px] font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-40"
+                  className="min-h-9 whitespace-nowrap rounded-full bg-[var(--tint)] px-3.5 text-[13px] font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-40"
                 >
                   Reset today
                 </button>
@@ -1494,7 +1494,7 @@ export function App() {
             {historyRows.length > 0 ? (
               <ul className="mt-2 flex flex-wrap gap-1.5 text-[13px]">
                 {historyRows.map((row) => (
-                  <li key={row.day} className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tint)] px-2.5 py-1">
+                  <li key={row.day} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--tint)] px-2.5 py-1">
                     <span className="text-[var(--dim)]">{prettyDay(row.day, today)}</span>
                     <span className="font-bold text-[var(--accent-2)]">· {row.count}</span>
                   </li>
