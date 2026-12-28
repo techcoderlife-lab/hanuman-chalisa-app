@@ -246,6 +246,14 @@ export function App() {
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const [notice, setNotice] = useState("");
   const [panel, setPanel] = useState<Panel>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showCounterDetails, setShowCounterDetails] = useState(false);
+  const openView = (view: Panel) => {
+    setPanel(view);
+    setMenuOpen(false);
+    setAutoScroll(false);
+    window.scrollTo({ top: 0 });
+  };
   const [showHistory, setShowHistory] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [current, setCurrent] = useState(0); // index into ALL_VERSES
@@ -316,6 +324,13 @@ export function App() {
       setPdfArth(prefs.meaningLang);
     }
   }, [panel, prefs.scriptMode, prefs.meaningLang]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   useEffect(() => {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -448,11 +463,11 @@ export function App() {
     const clamped = Math.min(ALL_VERSES.length - 1, Math.max(0, index));
     setCurrent(clamped);
     if (scroll) {
-      requestAnimationFrame(() => {
+      window.setTimeout(() => {
         document
           .getElementById(`verse-${clamped}`)
           ?.scrollIntoView({ behavior: "smooth", block: "center" });
-      });
+      }, 80);
     }
   };
 
@@ -676,14 +691,7 @@ export function App() {
     }
   };
 
-  const openPdfPanel = () => {
-    setPanel("pdf");
-    requestAnimationFrame(() => {
-      document
-        .getElementById("features")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  };
+  const openPdfPanel = () => openView("pdf");
 
   const meaningPara = (verse: Verse, lang: "hi" | "en" | "pa", large = false) => (
     <p
@@ -774,28 +782,27 @@ export function App() {
     icon: string,
     title: string,
     subtitle: string,
-  ) => (
-    <button
-      type="button"
-      aria-expanded={panel === id}
-      onClick={() => setPanel(panel === id ? null : id)}
-      className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left"
-    >
-      <span aria-hidden="true" className="text-xl">
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[17px] font-semibold">{title}</span>
-        <span className="block text-[15px] leading-snug text-[var(--dim)]">{subtitle}</span>
-      </span>
-      <span
-        aria-hidden="true"
-        className={`text-lg text-[var(--dim)] transition-transform ${panel === id ? "rotate-180" : ""}`}
-      >
-        ▾
-      </span>
-    </button>
-  );
+  ) =>
+    panel === id ? (
+      <div className="flex items-center gap-3 px-4 pb-1 pt-4">
+        <span aria-hidden="true" className="text-2xl">{icon}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xl font-bold">{title}</span>
+          <span className="block text-[15px] leading-snug text-[var(--dim)]">{subtitle}</span>
+        </span>
+      </div>
+    ) : null;
+
+  const NAV_ITEMS: { view: Panel; icon: string; label: string; sub: string }[] = [
+    { view: null, icon: "📖", label: "Read the Path", sub: "Doha & chaupais" },
+    { view: "pdf", icon: "⬇️", label: "Download PDF", sub: "Save path on your phone" },
+    { view: "video", icon: "🎬", label: "Watch Full Video", sub: "Whole Chalisa in one video" },
+    { view: "jaap", icon: "📿", label: "Jaap Mala", sub: "108 jaap counter" },
+    { view: "bookmarks", icon: "★", label: "Bookmarks", sub: bookmarks.length ? `${bookmarks.length} saved` : "Your saved verses" },
+    { view: "options", icon: "⚙️", label: "Reading Options", sub: "Arth, text size, auto-scroll" },
+    { view: "options", icon: "⏰", label: "Reminder", sub: prefs.reminderOn ? `Daily at ${prefs.reminderTime}` : "Daily path reminder" },
+    { view: "feedback", icon: "💬", label: "Feedback", sub: "Tell us what else you want" },
+  ];
 
   const switchRow = (
     label: string,
@@ -828,24 +835,81 @@ export function App() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-[var(--bg)]" />
 
+      {/* Top bar with hamburger menu */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur">
+        <div className="mx-auto flex h-14 w-full max-w-2xl items-center gap-2 px-3">
+          <button type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
+            className="flex min-h-12 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-base font-semibold">
+            <span aria-hidden="true" className="text-xl leading-none">☰</span> Menu
+          </button>
+          <button type="button" onClick={() => openView(null)} className="min-w-0 flex-1 truncate text-left text-[17px] font-bold">
+            🙏 Hanuman Chalisa
+          </button>
+          <button type="button" onClick={() => openView(null)} aria-label={`Today ${todayCount} recitations. Go to path`}
+            className="shrink-0 rounded-full bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--on-accent)]">
+            Today: {todayCount}
+          </button>
+        </div>
+      </header>
+
+      {/* Slide-in sidebar / drawer */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
+          <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="absolute inset-0 h-full w-full bg-black/50" />
+          <nav aria-label="App menu" className="drawer-in absolute left-0 top-0 flex h-full w-[84vw] max-w-xs flex-col overflow-y-auto bg-[var(--surface)] shadow-2xl">
+            <div className="flex items-center gap-3 border-b border-[var(--border)] p-4">
+              <img src={hanumanImg} alt="" className="h-14 w-14 rounded-full object-cover object-[center_12%]" />
+              <div className="min-w-0 flex-1">
+                <p lang="hi" className="font-devanagari truncate text-lg font-bold text-[var(--maroon)]">श्री हनुमान चालीसा</p>
+                <p className="text-sm text-[var(--dim)]">Little Heart Studio</p>
+              </div>
+              <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-xl">✕</button>
+            </div>
+            <ul className="flex-1 p-2">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.label}>
+                  <button type="button" onClick={() => openView(item.view)}
+                    aria-current={panel === item.view && item.label !== "Reminder" ? "page" : undefined}
+                    className={`flex min-h-14 w-full items-center gap-3 rounded-[var(--radius)] px-3 py-2.5 text-left ${panel === item.view && item.label !== "Reminder" ? "bg-[var(--bg)] ring-1 ring-[var(--accent)]" : ""}`}>
+                    <span aria-hidden="true" className="w-7 shrink-0 text-center text-xl">{item.icon}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[17px] font-semibold">{item.label}</span>
+                      <span className="block truncate text-sm text-[var(--dim)]">{item.sub}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-[var(--dim)]">›</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="border-t border-[var(--border)] p-4 text-center text-sm text-[var(--dim)]">
+              जय श्री राम 🙏<br />Streak: {streakDays} {streakDays === 1 ? "day" : "days"} · Total: {totalCount}
+            </p>
+          </nav>
+        </div>
+      )}
+
       <main className="mx-auto w-full max-w-2xl px-4 pb-10">
+        {panel !== null && (
+          <button type="button" onClick={() => openView(null)}
+            className="mt-3 flex min-h-12 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-base font-semibold">
+            ← Back to Path
+          </button>
+        )}
+        {panel === null && (<>
         {/* Compact hero */}
-        <figure className="mt-3 flex items-center gap-4">
+        <figure className="mt-3">
           <img
             src={hanumanImg}
             alt="Painting of Hanuman ji kneeling with one hand raised in blessing, against a background of the words Ram Ram"
-            className="h-28 w-28 shrink-0 rounded-[var(--radius)] object-cover object-[center_12%] shadow-md sm:h-32 sm:w-32"
+            className="h-60 w-full rounded-[var(--radius)] object-cover object-[center_14%] shadow-md sm:h-72"
           />
-          <figcaption className="min-w-0">
-            <span
-              lang="hi"
-              className="font-devanagari block text-2xl leading-snug text-[var(--maroon)]"
-            >
+          <figcaption className="pt-3 text-center">
+            <span lang="hi" className="font-devanagari block text-3xl leading-snug text-[var(--maroon)]">
               ॥ श्री हनुमान चालीसा ॥
             </span>
-            <span className="mt-1 block text-[15px] leading-relaxed text-[var(--dim)]">
-              By Goswami Tulsidas · full path with arth in Hindi, English,
-              Punjabi — or Hindi + English mix
+            <span className="mt-1 block text-[15px] text-[var(--dim)]">
+              By Goswami Tulsidas · Tap ☰ Menu for PDF, video, jaap & more
             </span>
           </figcaption>
         </figure>
@@ -986,7 +1050,12 @@ export function App() {
             </p>
           )}
 
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
+          <button type="button" aria-expanded={showCounterDetails} onClick={() => setShowCounterDetails(!showCounterDetails)}
+            className="mt-2 min-h-11 w-full text-[15px] font-medium text-[var(--dim)]">
+            Counter details {showCounterDetails ? "▴" : "▾"}
+          </button>
+          {showCounterDetails && (<>
+          <div className="mt-1 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
             <button
               type="button"
               aria-expanded={showHistory}
@@ -1064,13 +1133,16 @@ export function App() {
                 above.
               </p>
             ))}
+          </>)}
         </section>
+        </>)}
 
-        {/* Features — dropdowns, one open at a time */}
+        {/* Feature pages — opened from the ☰ menu, one at a time */}
+        {panel !== null && (
         <section
           id="features"
           aria-label="Features"
-          className="mt-4 scroll-mt-4 divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]"
+          className="mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]"
         >
           <div>
             {panelButton(
@@ -1331,7 +1403,7 @@ export function App() {
                   </select>
                 </div>
 
-                <div className="border-t border-[var(--border)] pt-4">
+                <div id="reminder-section" className="scroll-mt-20 border-t border-[var(--border)] pt-4">
                   {switchRow("Daily reminder", prefs.reminderOn, () =>
                     setPrefs((p) => ({ ...p, reminderOn: !p.reminderOn })),
                   )}
@@ -1454,7 +1526,7 @@ export function App() {
                           <button
                             type="button"
                             onClick={() => {
-                              setPanel(null);
+                              setPanel(null); setMenuOpen(false);
                               if (focusMode) goToVerse(index);
                               else goToVerse(index, true);
                             }}
@@ -1621,9 +1693,11 @@ export function App() {
             )}
           </div>
         </section>
+        )}
 
+        {panel === null && (<>
         {/* Path toolbar — sticky while reading */}
-        <div className="sticky top-0 z-10 -mx-4 mt-5 bg-[var(--bg)] px-4 pb-2 pt-2">
+        <div className="sticky top-14 z-10 -mx-4 mt-4 bg-[var(--bg)] px-4 pb-2 pt-2">
           <div className="flex items-center gap-2">
             <label className="sr-only" htmlFor="jump-verse">
               Jump to verse
@@ -1972,6 +2046,7 @@ export function App() {
             </p>
           </section>
         )}
+        </>)}
       </main>
 
       {celebrate > 0 && (

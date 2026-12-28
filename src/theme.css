@@ -87,3 +87,8 @@
 @media (prefers-reduced-motion: reduce) {
   .petal { display: none; }
 }
+
+/* Slide-in menu drawer */
+.drawer-in { animation: drawer-in 0.22s ease-out; }
+@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .drawer-in { animation: none; } }
