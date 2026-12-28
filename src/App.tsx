@@ -755,7 +755,7 @@ export function App() {
         <p
           lang="hi"
           className="font-devanagari leading-relaxed text-[var(--text)]"
-          style={{ fontSize: large ? "1.65rem" : verseFontSize }}
+          style={{ fontSize: large ? "clamp(1.4rem, 5.5vw, 1.85rem)" : verseFontSize }}
         >
           {verse.hindi[0]}
           <br />
@@ -771,7 +771,7 @@ export function App() {
           }
           style={
             prefs.scriptMode === "en"
-              ? { fontSize: large ? "1.45rem" : verseFontSize }
+              ? { fontSize: large ? "clamp(1.25rem, 4.8vw, 1.6rem)" : verseFontSize }
               : undefined
           }
         >
@@ -804,7 +804,7 @@ export function App() {
           e.stopPropagation();
           toggleBookmark(index);
         }}
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl ${
+        className={`flex h-11 w-10 shrink-0 items-center justify-center rounded-full text-2xl sm:w-11 ${
           marked ? "text-[var(--accent)]" : "text-[var(--dim)] opacity-60"
         }`}
       >
@@ -820,7 +820,7 @@ export function App() {
     subtitle: string,
   ) =>
     panel === id ? (
-      <div className="flex items-center gap-3 px-4 pb-1 pt-4">
+      <div className="flex items-center gap-3 px-4 pb-1 pt-4 sm:px-6 sm:pt-5">
         <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent)]"><Icon name={icon} /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-xl font-bold">{title}</span>
@@ -873,16 +873,16 @@ export function App() {
 
       {/* Top bar with hamburger menu */}
       <header className="sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-2xl items-center gap-2 px-3">
+        <div className="mx-auto flex h-14 w-full max-w-[42rem] items-center gap-2 px-3 sm:px-5 md:h-16 md:max-w-[48rem] lg:max-w-[64rem] lg:px-8 xl:max-w-[72rem]">
           <button type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
-            className="flex min-h-11 items-center gap-2 rounded-full bg-[var(--surface)] px-4 text-[15px] font-semibold shadow-[var(--card-shadow)] active:scale-95 transition-transform">
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--surface)] px-3 text-[15px] font-semibold shadow-[var(--card-shadow)] active:scale-95 transition-transform sm:px-4">
             <Icon name="menu" size={20} /> Menu
           </button>
-          <button type="button" onClick={() => openView(null)} className="min-w-0 flex-1 truncate text-left text-[17px] font-bold">
+          <button type="button" onClick={() => openView(null)} className="min-w-0 flex-1 truncate text-left text-base font-bold sm:text-[17px] md:text-lg">
             Hanuman Chalisa
           </button>
           <button type="button" onClick={() => openView(null)} aria-label={`Today ${todayCount} recitations. Go to path`}
-            className="shrink-0 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-3.5 py-1.5 text-sm font-bold text-[var(--on-accent)] shadow-[0_8px_20px_-8px_var(--accent)]">
+            className="shrink-0 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-3 py-1.5 text-sm font-bold text-[var(--on-accent)] shadow-[0_8px_20px_-8px_var(--accent)] sm:px-3.5">
             Today: {todayCount}
           </button>
         </div>
@@ -892,7 +892,7 @@ export function App() {
       {menuOpen && (
         <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="absolute inset-0 h-full w-full bg-black/40 backdrop-blur-[2px]" />
-          <nav aria-label="App menu" className="drawer-in absolute left-0 top-0 flex h-full w-[86vw] max-w-[320px] flex-col overflow-y-auto rounded-r-[28px] bg-[var(--surface)] shadow-2xl">
+          <nav aria-label="App menu" className="drawer-in absolute left-0 top-0 flex h-full w-[86vw] max-w-[320px] flex-col overflow-y-auto rounded-r-[28px] bg-[var(--surface)] shadow-2xl sm:max-w-[360px]">
             <div className="relative overflow-hidden p-5 pb-4">
               <img src={hanumanImg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[72%_center] opacity-25" />
               <div className="relative flex items-center gap-3">
@@ -928,23 +928,26 @@ export function App() {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-2xl px-4 pb-10">
+      <main className="mx-auto w-full max-w-[42rem] px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-16 md:max-w-[48rem] lg:max-w-[64rem] lg:px-8 xl:max-w-[72rem]">
         {panel !== null && (
+          <div className="mx-auto w-full max-w-3xl">
           <button type="button" onClick={() => openView(null)}
             className="mt-3 flex min-h-12 items-center gap-2 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 text-base font-semibold">
             ← Back to Path
           </button>
+          </div>
         )}
         {panel === null && (<>
+        <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:items-start lg:gap-6 xl:gap-8">
         {/* Compact hero */}
-        <figure className="mt-2">
+        <figure className="mt-2 min-w-0">
           <img
             src={hanumanImg}
             alt="Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration"
-            className="h-64 w-full rounded-[28px] object-cover object-[68%_center] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)] sm:h-80"
+            className="h-56 w-full rounded-[28px] object-cover object-[68%_center] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)] min-[400px]:h-64 sm:h-80 lg:h-[24rem] xl:h-[26rem]"
           />
           <figcaption className="pt-3 text-center">
-            <span lang="hi" className="font-devanagari block text-3xl leading-snug text-[var(--maroon)]">
+            <span lang="hi" className="font-devanagari block text-[clamp(1.65rem,6vw,2.75rem)] leading-snug text-[var(--maroon)]">
               ॥ श्री हनुमान चालीसा ॥
             </span>
             <span className="mt-1 block text-[15px] text-[var(--dim)]">
@@ -953,6 +956,7 @@ export function App() {
           </figcaption>
         </figure>
 
+        <div className="min-w-0 lg:pt-2">
         {/* Daily reminder banner */}
         {showReminder && (
           <div
@@ -990,14 +994,14 @@ export function App() {
         {/* Daily counter — slim */}
         <section
           aria-label="Daily recitation counter"
-          className="mt-4 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4"
+          className="mt-4 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 sm:p-5 lg:mt-0"
         >
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <div className="shrink-0 text-center">
-              <p className="text-5xl font-semibold leading-none text-[var(--accent)]">
+              <p className="text-4xl font-semibold leading-none text-[var(--accent)] sm:text-5xl">
                 {stats.isPending ? "–" : todayCount}
               </p>
-              <p className="mt-1 text-sm font-medium text-[var(--dim)]">
+              <p className="mt-1 max-w-[6.5rem] text-sm font-medium leading-snug text-[var(--dim)] sm:max-w-none">
                 your recitations today
               </p>
             </div>
@@ -1006,7 +1010,7 @@ export function App() {
                 type="button"
                 onClick={() => handleAdjust(1)}
                 disabled={adjust.isPending || stats.isPending}
-                className="min-h-12 w-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
+                className="min-h-12 w-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-3 py-3 text-[15px] font-semibold leading-snug text-[var(--on-accent)] disabled:opacity-60 sm:px-4 sm:text-base"
               >
                 Completed one recitation 🙏
               </button>
@@ -1029,7 +1033,7 @@ export function App() {
           </div>
 
           <div className="mt-3">
-            <div className="flex items-center justify-between gap-2 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 text-sm">
               <span className="font-medium">
                 {todayCount >= prefs.dailyGoal
                   ? `🎉 Daily goal complete (${prefs.dailyGoal})`
@@ -1047,7 +1051,7 @@ export function App() {
                     aria-pressed={prefs.dailyGoal === goal}
                     aria-label={`Daily goal ${goal} recitations`}
                     onClick={() => setPrefs((p) => ({ ...p, dailyGoal: goal }))}
-                    className={`min-h-10 min-w-9 rounded-full border px-1.5 text-[15px] font-semibold ${
+                    className={`min-h-11 min-w-10 rounded-full border px-1.5 text-[15px] font-semibold sm:min-w-11 ${
                       prefs.dailyGoal === goal
                         ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                         : "border-[var(--border)] bg-[var(--bg)] text-[var(--dim)]"
@@ -1174,6 +1178,8 @@ export function App() {
             ))}
           </>)}
         </section>
+        </div>
+        </div>
         </>)}
 
         {/* Feature pages — opened from the ☰ menu, one at a time */}
@@ -1181,7 +1187,7 @@ export function App() {
         <section
           id="features"
           aria-label="Features"
-          className="mt-3 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
+          className="mx-auto mt-3 w-full max-w-3xl rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
         >
           <div>
             {panelButton(
@@ -1191,7 +1197,7 @@ export function App() {
               "Save the full path as a PDF file on your phone",
             )}
             {panel === "pdf" && (
-              <div className="space-y-4 px-4 pb-5">
+              <div className="space-y-4 px-4 pb-5 sm:px-6 sm:pb-6">
                 <p className="text-base leading-relaxed text-[var(--dim)]">
                   Keep the whole path on your phone as a PDF file. Pick the
                   script and arth you want in the file — it starts from your
@@ -1199,7 +1205,7 @@ export function App() {
                 </p>
                 <div className="rounded-3xl bg-[linear-gradient(135deg,var(--tint),transparent)] p-4">
                   <p className="text-[15px] font-semibold">Path script in the PDF</p>
-                  <div role="group" aria-label="Path script in the PDF" className="mt-2.5 grid grid-cols-3 gap-2">
+                  <div role="group" aria-label="Path script in the PDF" className="mt-2.5 grid grid-cols-1 gap-2 min-[480px]:grid-cols-3">
                     {PDF_SCRIPT_OPTIONS.map((option) => (
                       <button
                         key={option.value}
@@ -1290,7 +1296,7 @@ export function App() {
               "Whole path in one video · Hariharan · T-Series",
             )}
             {panel === "video" && (
-              <div className="px-4 pb-4">
+              <div className="px-4 pb-4 sm:px-6 sm:pb-6">
                 <div className="relative aspect-video w-full overflow-hidden rounded-[var(--radius)] bg-black">
                   <iframe
                     src="https://www.youtube.com/embed/AETFvQonfV8"
@@ -1323,7 +1329,7 @@ export function App() {
               `Arth: ${MEANING_OPTIONS.find((o) => o.value === prefs.meaningLang)?.label ?? ""} · reminder ${prefs.reminderOn ? prefs.reminderTime : "off"}`,
             )}
             {panel === "options" && (
-              <div className="space-y-5 px-4 pb-5">
+              <div className="space-y-5 px-4 pb-5 sm:px-6 sm:pb-6">
                 <div>
                   <p className="text-[15px] font-semibold">Arth (meaning) language</p>
                   <div role="group" aria-label="Arth language" className="mt-2.5 space-y-2">
@@ -1485,7 +1491,7 @@ export function App() {
                 : "Tap for each jaap · 108 = one mala",
             )}
             {panel === "jaap" && (
-              <div className="px-4 pb-5 text-center">
+              <div className="px-4 pb-5 text-center sm:px-6 sm:pb-6">
                 <p className="text-sm text-[var(--dim)]">
                   Say the name, tap the circle. One mala is {MALA} jaap.
                 </p>
@@ -1493,7 +1499,7 @@ export function App() {
                   type="button"
                   onClick={tapJaap}
                   aria-label={`Jaap counter, ${jaap.count} of ${MALA}. Tap to count one jaap`}
-                  className="mx-auto mt-4 flex h-40 w-40 flex-col items-center justify-center rounded-full border-4 border-[var(--accent)] bg-[var(--bg)] shadow-inner transition-transform active:scale-95"
+                  className="mx-auto mt-4 flex h-40 w-40 flex-col items-center justify-center rounded-full border-4 border-[var(--accent)] bg-[var(--bg)] shadow-inner transition-transform active:scale-95 sm:h-48 sm:w-48"
                 >
                   <span className="text-5xl font-semibold leading-none text-[var(--accent)]">
                     {jaap.count}
@@ -1547,7 +1553,7 @@ export function App() {
                 : "Tap ☆ on any verse to save it here",
             )}
             {panel === "bookmarks" && (
-              <div className="px-4 pb-4">
+              <div className="px-4 pb-4 sm:px-6 sm:pb-6">
                 {bookmarks.length === 0 ? (
                   <p className="text-sm text-[var(--dim)]">
                     No bookmarks yet. Tap the ☆ beside any verse in the path
@@ -1597,7 +1603,7 @@ export function App() {
                 : "Tell us what else you want in this app",
             )}
             {panel === "feedback" && (
-              <div className="px-4 pb-5">
+              <div className="px-4 pb-5 sm:px-6 sm:pb-6">
                 <p className="text-sm text-[var(--dim)]">
                   What else would you like in this app? Write your suggestion
                   — it is saved on this device and shown in the list below.
@@ -1733,7 +1739,7 @@ export function App() {
 
         {panel === null && (<>
         {/* Path toolbar — sticky while reading */}
-        <div className="sticky top-14 z-10 -mx-4 mt-4 bg-[var(--bg)] px-4 pb-2 pt-2">
+        <div className="sticky top-14 z-10 -mx-4 mt-4 bg-[var(--bg)]/95 px-4 pb-2 pt-2 backdrop-blur sm:-mx-6 sm:px-6 md:top-16 lg:mx-auto lg:w-full lg:max-w-3xl lg:rounded-b-[24px] lg:px-4">
           {/* Reading mode: Full Path | One by One */}
           <div
             role="group"
@@ -1766,14 +1772,14 @@ export function App() {
                     });
                   }
                 }}
-                className={`relative z-10 flex min-h-12 items-center justify-center gap-2 rounded-full px-3 py-2 transition-colors ${
+                className={`relative z-10 flex min-h-12 items-center justify-center gap-1.5 rounded-full px-2 py-2 transition-colors sm:gap-2 sm:px-3 ${
                   focusMode === mode.focus ? "text-[var(--on-accent)]" : "text-[var(--dim)]"
                 }`}
               >
                 <Icon name={mode.icon} size={19} />
                 <span className="text-left leading-tight">
-                  <span className="block text-[15px] font-bold">{mode.label}</span>
-                  <span className={`block text-[11px] font-medium ${focusMode === mode.focus ? "opacity-85" : "opacity-75"}`}>{mode.sub}</span>
+                  <span className="block whitespace-nowrap text-sm font-bold sm:text-[15px]">{mode.label}</span>
+                  <span className={`hidden text-[11px] font-medium min-[400px]:block ${focusMode === mode.focus ? "opacity-85" : "opacity-75"}`}>{mode.sub}</span>
                 </span>
               </button>
             ))}
@@ -1804,7 +1810,7 @@ export function App() {
             <div
               role="group"
               aria-label="Path script: Hindi, English or both"
-              className="grid w-48 shrink-0 grid-cols-3 gap-1 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] p-1 sm:min-w-52 sm:flex-1"
+              className="grid min-w-[11rem] flex-1 grid-cols-3 gap-1 rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] p-1 sm:min-w-52"
             >
               {SCRIPT_OPTIONS.map((option) => (
                 <button
@@ -1834,7 +1840,7 @@ export function App() {
                   meaningLang: p.meaningLang === "hi-en" ? "hi" : "hi-en",
                 }))
               }
-              className={`min-h-11 shrink-0 rounded-full border px-2.5 py-2 text-[13px] font-semibold ${
+              className={`min-h-11 min-w-[7rem] flex-1 rounded-full border px-2.5 py-2 text-[13px] font-semibold sm:flex-none ${
                 prefs.meaningLang === "hi-en"
                   ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
@@ -1853,7 +1859,7 @@ export function App() {
                   setPrefs((p) => ({ ...p, meaningLang: lastArth.current }));
                 }
               }}
-              className={`min-h-11 shrink-0 rounded-full border px-2.5 py-2 text-[13px] font-semibold ${
+              className={`min-h-11 min-w-[7rem] flex-1 rounded-full border px-2.5 py-2 text-[13px] font-semibold sm:flex-none ${
                 prefs.meaningLang === "off"
                   ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
@@ -1913,7 +1919,7 @@ export function App() {
           <section
             id="focus-card"
             aria-label="Recite one verse at a time"
-            className="mt-2 scroll-mt-32 rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5"
+            className="mx-auto mt-2 w-full max-w-3xl scroll-mt-[21rem] rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 min-[480px]:scroll-mt-72 sm:p-6 lg:p-8"
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
             }}
@@ -1972,7 +1978,7 @@ export function App() {
                   aria-label={`Go to ${verseTitle(entry.verse)}`}
                   aria-current={i === current ? "true" : undefined}
                   onClick={() => goToVerse(i)}
-                  className="flex h-10 w-8 min-h-0 items-center justify-center"
+                  className="flex h-11 w-9 min-h-0 items-center justify-center sm:w-10"
                 >
                   <span
                     aria-hidden="true"
@@ -2033,7 +2039,7 @@ export function App() {
           </section>
         ) : (
           /* Full path list */
-          <section aria-label="Hanuman Chalisa text">
+          <section aria-label="Hanuman Chalisa text" className="mx-auto w-full max-w-3xl">
             {ALL_VERSES.map((entry, i) => {
               const showHeading =
                 i === 0 || ALL_VERSES[i - 1]?.section !== entry.section;
@@ -2052,13 +2058,13 @@ export function App() {
                   <article
                     id={`verse-${i}`}
                     onClick={() => setCurrent(i)}
-                    className={`mb-2.5 cursor-pointer rounded-[var(--radius)] px-4 py-4 transition-all ${
+                    className={`mb-2.5 cursor-pointer scroll-mt-[21rem] rounded-[var(--radius)] px-3.5 py-4 transition-all min-[480px]:scroll-mt-72 sm:px-5 sm:py-5 lg:px-6 ${
                       isCurrent
                         ? "bg-[var(--surface)] shadow-[var(--card-shadow)] ring-2 ring-[var(--accent)]"
                         : "bg-[var(--surface)]/60 hover:bg-[var(--surface)]"
                     }`}
                   >
-                    <div className="flex gap-3">
+                    <div className="flex gap-2 sm:gap-3">
                       <button
                         type="button"
                         aria-label={`Mark ${verseTitle(entry.verse)} as current verse`}
@@ -2120,7 +2126,7 @@ export function App() {
             onClick={() => setVersePickerOpen(false)}
             className="fade-in absolute inset-0 h-full w-full bg-black/45 backdrop-blur-[2px]"
           />
-          <div className="sheet-in absolute inset-x-0 bottom-0 mx-auto max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-[var(--surface)] px-5 pb-8 pt-3 shadow-2xl">
+          <div className="sheet-in absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-[var(--surface)] px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:max-w-xl sm:rounded-[28px] sm:px-6 sm:pb-8">
             <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[var(--border)]" />
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -2141,7 +2147,7 @@ export function App() {
                 <p lang="hi" className="font-devanagari text-base font-semibold text-[var(--maroon)]">
                   {si === 0 ? "॥ दोहा ॥ · Opening & closing" : "॥ चौपाई ॥ · 40 chaupais"}
                 </p>
-                <div className="mt-2.5 grid grid-cols-5 gap-2">
+                <div className="mt-2.5 grid grid-cols-5 gap-2 sm:grid-cols-8">
                   {ALL_VERSES.map((entry, i) =>
                     entry.section === section ? (
                       <button
