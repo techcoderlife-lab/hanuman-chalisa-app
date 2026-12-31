@@ -227,10 +227,12 @@ select {
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .count-pop, .float-plus, .btn-label-pop,
+  .count-pop, .btn-label-pop,
   .goal-bubble[aria-pressed="true"], .goal-progress, .goal-celebrate {
     animation: none;
   }
+  /* The +1 badge must never stay visible when its float animation is off */
+  .float-plus { animation: none; opacity: 0; }
   .complete-btn::after { display: none; }
   .stat-tile { transition: none; }
   .stat-tile:hover { transform: none; }

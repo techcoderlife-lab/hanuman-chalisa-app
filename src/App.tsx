@@ -450,6 +450,16 @@ export function App() {
     }
   }, [bookmarks]);
 
+  // Always clear the celebration (the floating "+1" badge) on a timer.
+  // It used to clear only when the flower animation ended, but on phones
+  // with Reduce Motion on, animations are disabled, that event never
+  // fires, and the +1 badge stayed stuck over "Recitations Today".
+  useEffect(() => {
+    if (celebrate === 0) return;
+    const t = setTimeout(() => setCelebrate(0), 1300);
+    return () => clearTimeout(t);
+  }, [celebrate]);
+
   useEffect(() => {
     if (panel === "pdf") {
       setPdfScript(prefs.scriptMode);
@@ -1323,7 +1333,7 @@ export function App() {
                 <AnimatedNumber value={todayCount} className="text-4xl font-extrabold leading-none text-[var(--accent-2)] sm:text-5xl" />
               )}
               {celebrate > 0 && (
-                <span key={celebrate} aria-hidden="true" className="float-plus pointer-events-none absolute -top-2 left-6 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-2 py-0.5 text-sm font-extrabold text-[var(--on-accent)] shadow-lg">
+                <span key={celebrate} aria-hidden="true" className="float-plus pointer-events-none absolute -top-4 left-0 z-10 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-1.5 py-0.5 text-xs font-extrabold text-[var(--on-accent)] shadow-lg sm:-top-2 sm:left-6 sm:px-2 sm:text-sm">
                   +1
                 </span>
               )}
