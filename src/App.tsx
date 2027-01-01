@@ -919,31 +919,31 @@ export function App() {
         ? (meaningsPa[verse.label] ?? verse.meaning)
         : verse.meaning;
 
-  // Share the web app itself — WhatsApp first (devotional content
-  // spreads family to family there), native share sheet when available.
+  // Share the web app itself — one Share button: native share sheet
+  // when available, WhatsApp link as fallback.
   const shareMessage =
     "🙏 Listen to Hanuman Chalisa online for free.\n" +
     "Visit: https://www.hanumanchalisapath.online/";
-  const handleShareWhatsApp = () => {
+  const handleShare = async () => {
+    if (typeof navigator !== "undefined" && "share" in navigator) {
+      try {
+        await navigator.share({
+          title: "Hanuman Chalisa Online",
+          text: shareMessage,
+          url: "https://www.hanumanchalisapath.online/",
+        });
+        return;
+      } catch (err) {
+        // Person closed the share sheet — do nothing. Any other
+        // failure falls through to the WhatsApp fallback below.
+        if (err instanceof DOMException && err.name === "AbortError") return;
+      }
+    }
     window.open(
       `https://wa.me/?text=${encodeURIComponent(shareMessage)}`,
       "_blank",
       "noopener,noreferrer",
     );
-  };
-  const canNativeShare =
-    typeof navigator !== "undefined" && "share" in navigator;
-  const handleShareNative = async () => {
-    try {
-      await navigator.share({
-        title: "Hanuman Chalisa Online",
-        text: shareMessage,
-        url: "https://www.hanumanchalisapath.online/",
-      });
-    } catch {
-      // Person closed the share sheet, or sharing is unavailable —
-      // the WhatsApp button beside it still works.
-    }
   };
 
   // Download / share the full path as a PDF, using the script and arth
@@ -2720,27 +2720,16 @@ export function App() {
       {/* Share — small pill at bottom-left, opposite the floating
           counter at bottom-right, so reading is not hindered. */}
       {panel === null && !menuOpen && !versePickerOpen && (
-        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30 flex items-center gap-1.5">
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30">
           <button
             type="button"
-            onClick={handleShareWhatsApp}
-            aria-label="Share Hanuman Chalisa with family and friends on WhatsApp"
-            className="flex min-h-10 items-center gap-1.5 rounded-full bg-[#0e3b2e]/90 px-3.5 text-sm font-bold text-[#4ade80] shadow-[0_14px_32px_-12px_rgba(14,59,46,0.8)] ring-1 ring-[#25d366]/40 backdrop-blur transition-all active:scale-95"
+            onClick={handleShare}
+            aria-label="Share Hanuman Chalisa with family and friends"
+            className="flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--surface)]/90 px-3.5 text-sm font-bold text-[var(--accent-2)] shadow-[var(--card-shadow)] ring-1 ring-[var(--border)] backdrop-blur transition-all active:scale-95"
           >
             <Icon name="share" size={16} />
             Share
           </button>
-          {canNativeShare && (
-            <button
-              type="button"
-              onClick={handleShareNative}
-              aria-label="More ways to share"
-              title="More ways to share"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface)]/85 text-[var(--accent-2)] opacity-90 shadow-[var(--card-shadow)] ring-1 ring-[var(--border)] backdrop-blur transition-all active:scale-95"
-            >
-              <Icon name="share" size={17} />
-            </button>
-          )}
         </div>
       )}
 
