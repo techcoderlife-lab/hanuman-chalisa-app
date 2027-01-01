@@ -1241,7 +1241,7 @@ export function App() {
           <nav aria-label="App menu" className="drawer-in absolute left-0 top-0 flex h-[100dvh] w-[86vw] max-w-[320px] flex-col overflow-y-auto overscroll-contain rounded-r-[28px] bg-[var(--surface)] shadow-2xl sm:max-w-[360px]">
             <div className="shrink-0 border-b border-[var(--border)] bg-[var(--tint)]/60 px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
               <div className="flex items-center gap-3">
-              <img src={hanumanImg} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover object-[72%_18%] shadow-[var(--card-shadow)]" />
+              <img src={hanumanImg} alt="Baby Hanuman Ji" className="h-14 w-14 shrink-0 rounded-2xl object-cover object-[72%_18%] shadow-[var(--card-shadow)]" />
               <div className="min-w-0 flex-1">
                 <p lang="hi" className="font-devanagari text-lg font-bold leading-snug text-[var(--maroon)]">श्री हनुमान चालीसा</p>
                 <p className="text-sm text-[var(--dim)]">Little Heart Studio</p>
@@ -1307,6 +1307,7 @@ export function App() {
       )}
 
       <main className="mx-auto w-full max-w-[42rem] px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-16 md:max-w-[52rem] lg:max-w-[64rem]">
+        <h1 className="sr-only">Hanuman Chalisa Online — Daily Paath with Audio</h1>
         {panel !== null && (
           <div className="w-full">
           <button type="button" onClick={() => openView(null)}
