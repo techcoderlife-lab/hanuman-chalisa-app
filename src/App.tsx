@@ -48,7 +48,7 @@ const PDF_ARTH_OPTIONS: { value: MeaningLang; label: string }[] = [
   { value: "hi-en", label: "हिंदी + English mix (both arth)" },
   { value: "pa", label: "ਪੰਜਾਬੀ ਅਰਥ" },
 ];
-type Panel = "pdf" | "video" | "options" | "jaap" | "bookmarks" | "feedback" | null;
+type Panel = "pdf" | "video" | "options" | "jaap" | "bookmarks" | "feedback" | "about" | null;
 
 interface Prefs {
   showRoman: boolean;
@@ -76,6 +76,7 @@ const PREFS_KEY = "hanuman-chalisa-prefs";
 const JAAP_KEY = "hanuman-chalisa-jaap";
 const SIYA_JAAP_KEY = "hanuman-chalisa-siya-jaap";
 const FLOAT_HIDDEN_KEY = "hanuman-chalisa-float-hidden";
+const RATING_KEY = "hanuman-chalisa-rating";
 const BANNER_IMAGES = [
   { src: hanumanImg, alt: "Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration" },
   { src: banner2Img, alt: "Baby Hanuman ji smiling with his golden gada, marigolds and diya lamps" },
@@ -438,6 +439,13 @@ export function App() {
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfNotice, setPdfNotice] = useState("");
   const [pdfError, setPdfError] = useState("");
+  const [appRating, setAppRating] = useState(() => {
+    try {
+      const n = Number(localStorage.getItem(RATING_KEY));
+      return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
+    } catch { return 0; }
+  });
+  const [ratingThanks, setRatingThanks] = useState(false);
 
   useEffect(() => {
     try {
@@ -1157,6 +1165,7 @@ export function App() {
         { view: "options", icon: "sliders", label: "Reading Options", sub: "Arth, Text Size, Listen Voice" },
         { view: "options", icon: "bell", label: "Reminder", sub: prefs.reminderOn ? `Daily at ${prefs.reminderTime}` : "Daily path reminder" },
         { view: "feedback", icon: "chat", label: "Feedback", sub: "Tell us what else you want" },
+        { view: "about", icon: "info", label: "About", sub: "Little Heart Studio" },
       ],
     },
   ];
@@ -2331,6 +2340,88 @@ export function App() {
                     ))}
                   </ul>
                 )}
+              </div>
+            )}
+          </div>
+          <div>
+            {panelButton(
+              "about",
+              "info",
+              "About",
+              "Little Heart Studio",
+            )}
+            {panel === "about" && (
+              <div className="px-4 pb-6 sm:px-6">
+                <div className="mx-auto w-full max-w-xl text-center">
+                  <img
+                    src={hanumanImg}
+                    alt="Baby Hanuman ji sitting in namaste with his gada and diya lamps"
+                    className="h-44 w-full rounded-[24px] object-cover object-[72%_20%] shadow-[var(--card-shadow)] sm:h-56"
+                  />
+                  <h2 className="mt-5 text-3xl font-bold text-[var(--maroon)]">Jai Shree Ram 🙏</h2>
+                  <p className="mt-1 text-xl font-bold text-[var(--accent)]">Little Heart Studio</p>
+                  <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[var(--text)]">
+                    This free web app is made by Little Heart Studio so everyone
+                    can read Hanuman Chalisa daily in Hindi, English and Punjabi.
+                  </p>
+                  <ul className="mt-5 space-y-3 rounded-3xl bg-[var(--tint)] p-5 text-left">
+                    {["100% Free", "No login needed", "No download"].map((point) => (
+                      <li key={point} className="flex items-center gap-3">
+                        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
+                          <Icon name="check" size={17} strokeWidth={2.6} />
+                        </span>
+                        <span className="text-lg font-semibold">{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href="https://instagram.com/kidos.studioo"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 block rounded-[22px] bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-4 py-3.5 text-[var(--on-accent)] shadow-[0_8px_20px_-8px_var(--accent)] transition-transform active:scale-[0.98]"
+                  >
+                    <span className="block text-lg font-bold">Follow us on Instagram</span>
+                    <span className="block opacity-90">@kidos.studioo</span>
+                  </a>
+                  <a
+                    href="https://youtube.com/@kidosStudio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 block rounded-[22px] bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-4 py-3.5 text-[var(--on-accent)] shadow-[0_8px_20px_-8px_var(--accent)] transition-transform active:scale-[0.98]"
+                  >
+                    <span className="block text-lg font-bold">Watch on YouTube</span>
+                    <span className="block opacity-90">@kidosStudio</span>
+                  </a>
+                  <div className="mt-4 rounded-3xl bg-[var(--tint)] p-5">
+                    <h3 className="text-lg font-bold">Rate this app</h3>
+                    <div className="mt-2 flex items-center justify-center gap-1" role="group" aria-label="Rate this app">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          aria-label={`Rate ${star} ${star === 1 ? "star" : "stars"}`}
+                          aria-pressed={appRating === star}
+                          onClick={() => {
+                            setAppRating(star);
+                            setRatingThanks(true);
+                            try { localStorage.setItem(RATING_KEY, String(star)); } catch { /* ignore */ }
+                          }}
+                          className={`flex h-12 w-12 items-center justify-center text-5xl leading-none transition-transform active:scale-90 ${
+                            star <= appRating ? "text-[var(--gold)]" : "text-[var(--dim)] opacity-35"
+                          }`}
+                        >
+                          <span aria-hidden="true">★</span>
+                        </button>
+                      ))}
+                    </div>
+                    {ratingThanks && (
+                      <p role="status" className="mt-2 text-base font-medium text-[var(--maroon)]">
+                        Thank you for your rating 🙏
+                      </p>
+                    )}
+                  </div>
+                  <p className="mt-5 text-base font-semibold text-[var(--maroon)]">Made with love ❤️</p>
+                </div>
               </div>
             )}
           </div>
