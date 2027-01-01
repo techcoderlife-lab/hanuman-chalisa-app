@@ -922,15 +922,16 @@ export function App() {
   // Share the web app itself — one Share button: native share sheet
   // when available, WhatsApp link as fallback.
   const shareMessage =
-    "🙏 Listen to Hanuman Chalisa online for free.\n" +
-    "Visit: https://www.hanumanchalisapath.online/";
+    "🙏 Hanuman Chalisa\n" +
+    "https://www.hanumanchalisapath.online/\n" +
+    "Jai Shree Ram 🙏";
   const handleShare = async () => {
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
+        // Full message in text only — adding a separate url field
+        // makes many apps show the link twice.
         await navigator.share({
-          title: "Hanuman Chalisa Online",
           text: shareMessage,
-          url: "https://www.hanumanchalisapath.online/",
         });
         return;
       } catch (err) {
