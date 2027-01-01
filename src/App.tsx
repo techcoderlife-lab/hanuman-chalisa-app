@@ -919,6 +919,33 @@ export function App() {
         ? (meaningsPa[verse.label] ?? verse.meaning)
         : verse.meaning;
 
+  // Share the web app itself — WhatsApp first (devotional content
+  // spreads family to family there), native share sheet when available.
+  const shareMessage =
+    "🙏 Listen to Hanuman Chalisa online for free.\n" +
+    "Visit: https://www.hanumanchalisapath.online/";
+  const handleShareWhatsApp = () => {
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(shareMessage)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
+  const canNativeShare =
+    typeof navigator !== "undefined" && "share" in navigator;
+  const handleShareNative = async () => {
+    try {
+      await navigator.share({
+        title: "Hanuman Chalisa Online",
+        text: shareMessage,
+        url: "https://www.hanumanchalisapath.online/",
+      });
+    } catch {
+      // Person closed the share sheet, or sharing is unavailable —
+      // the WhatsApp button beside it still works.
+    }
+  };
+
   // Download / share the full path as a PDF, using the script and arth
   // choices picked in the PDF panel. Built on the device (see pdf.ts).
   const handlePdf = async (share: boolean) => {
@@ -1670,6 +1697,42 @@ export function App() {
             )}
           </div>
 </section>
+
+        {/* Share the app — WhatsApp first, native share sheet if the
+            phone offers one. Simple card under the counter. */}
+        <section
+          aria-label="Share Hanuman Chalisa"
+          className="rise-in mt-3 rounded-[var(--radius)] bg-[var(--surface)] p-4 text-center shadow-[var(--card-shadow)] sm:p-5"
+        >
+          <h2 className="text-lg font-extrabold leading-snug tracking-tight text-[var(--maroon)] sm:text-xl">
+            Share Hanuman Chalisa with family and friends 🙏
+          </h2>
+          <p className="mt-1 text-sm leading-snug text-[var(--dim)]">
+            Free daily paath in Hindi, English &amp; Punjabi
+          </p>
+          <div className="mt-3 flex items-stretch justify-center gap-2">
+            <button
+              type="button"
+              onClick={handleShareWhatsApp}
+              aria-label="Share Hanuman Chalisa on WhatsApp"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#25d366,#128c7e)] px-5 py-2.5 text-[15px] font-bold leading-snug text-white shadow-[0_14px_28px_-12px_#128c7e] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] sm:max-w-xs sm:text-base"
+            >
+              <Icon name="share" size={19} />
+              Share on WhatsApp
+            </button>
+            {canNativeShare && (
+              <button
+                type="button"
+                onClick={handleShareNative}
+                aria-label="More ways to share"
+                title="More ways to share"
+                className="inline-flex min-h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-[var(--accent-2)] shadow-[var(--card-shadow)] ring-1 ring-[var(--border)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
+              >
+                <Icon name="share" size={20} />
+              </button>
+            )}
+          </div>
+        </section>
         </div>
         </>)}
 
