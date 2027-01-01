@@ -1355,7 +1355,7 @@ export function App() {
               className={`absolute inset-0 h-full w-full scale-125 object-cover object-[70%_40%] blur-2xl saturate-150 transition-opacity duration-1000 ${i === bannerIndex ? "opacity-100" : "opacity-0"}`} />
           ))}
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(100deg,rgba(255,243,224,0.55),rgba(255,243,224,0.12)_55%,rgba(255,226,190,0.3))]" />
-          <div className="relative h-56 w-full min-[400px]:h-64 sm:h-80 lg:h-[24rem]">
+          <div className="relative h-44 w-full min-[400px]:h-48 sm:h-60 lg:h-80">
             {BANNER_IMAGES.map((img, i) => (
               <img key={img.alt} src={img.src} alt={i === bannerIndex ? img.alt : ""}
                 aria-hidden={i !== bannerIndex}
@@ -1368,7 +1368,7 @@ export function App() {
             </span>
           </div>
           <div aria-hidden="true" className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(58,20,2,0.62)_0%,rgba(58,20,2,0.28)_38%,transparent_62%)] lg:block" />
-          <figcaption className="relative flex flex-col items-center bg-[linear-gradient(180deg,rgba(74,28,4,0.92),rgba(58,20,2,0.96))] px-4 py-4 text-center sm:py-5 lg:absolute lg:inset-y-0 lg:left-0 lg:max-w-[36rem] lg:items-start lg:justify-center lg:bg-none lg:px-10 lg:py-0 lg:text-left">
+          <figcaption className="relative flex flex-col items-center bg-[linear-gradient(180deg,rgba(74,28,4,0.92),rgba(58,20,2,0.96))] px-4 py-2.5 text-center sm:py-3 lg:absolute lg:inset-y-0 lg:left-0 lg:max-w-[36rem] lg:items-start lg:justify-center lg:bg-none lg:px-10 lg:py-0 lg:text-left">
             <span className="mb-3 hidden w-fit rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold tracking-wide text-[#ffe9c9] ring-1 ring-white/25 backdrop-blur-sm lg:inline-block">
               Little Heart Studio · Daily Path
             </span>
@@ -1377,48 +1377,16 @@ export function App() {
               श्री हनुमान चालीसा
               <span aria-hidden="true" className="text-[0.72em] text-[#f5c26b]">॥</span>
             </span>
-            <span aria-hidden="true" className="mt-3 flex w-56 max-w-full items-center gap-2.5 lg:w-64">
+            <span aria-hidden="true" className="mt-2 flex w-56 max-w-full items-center gap-2.5 lg:w-64">
               <span className="h-px flex-1 bg-[linear-gradient(90deg,transparent,#f5c26b)] lg:bg-[linear-gradient(90deg,#f5c26b,rgba(245,194,107,0.25))]" />
               <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#f5c26b]" />
               <span className="h-px flex-1 bg-[linear-gradient(90deg,#f5c26b,transparent)]" />
             </span>
-            <span lang="hi" className="font-devanagari mt-2.5 whitespace-nowrap text-center text-[clamp(1.05rem,4.5vw,1.35rem)] font-semibold leading-snug text-[#ffe9c9] [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] lg:text-left">
+            <span lang="hi" className="font-devanagari mt-1.5 whitespace-nowrap text-center text-[clamp(1.05rem,4.5vw,1.35rem)] font-semibold leading-snug text-[#ffe9c9] [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] lg:text-left">
               जय श्री राम 🙏
             </span>
           </figcaption>
         </figure>
-
-        {/* Quick feature cards — compact icon tiles in one row on mobile */}
-        <nav aria-label="Quick features" className="mt-3 grid grid-cols-4 gap-2 sm:mt-4 sm:gap-3">
-          {([
-            { view: "pdf" as Panel, icon: "download" as IconName, label: "Download PDF", shortLabel: "PDF", sub: "Save the path on your phone" },
-            { view: "video" as Panel, icon: "video" as IconName, label: "Watch Video", shortLabel: "Video", sub: "Whole Chalisa in one video" },
-            { view: "jaap" as Panel, icon: "mala" as IconName, label: "Jaap Mala", shortLabel: "Jaap", sub: "108 Jaap Counter" },
-            { view: "bookmarks" as Panel, icon: "bookmark" as IconName, label: "Bookmarks", shortLabel: "Saved", sub: bookmarks.length ? `${bookmarks.length} saved verse${bookmarks.length === 1 ? "" : "s"}` : "Your saved verses" },
-          ]).map((card, i) => (
-            <button
-              key={card.label}
-              type="button"
-              onClick={() => openView(card.view)}
-              aria-label={`${card.label} — ${card.sub}`}
-              style={{ animationDelay: `${80 + i * 70}ms` }}
-              className="rise-in group relative flex min-h-[5.25rem] flex-col items-center justify-center overflow-hidden rounded-[18px] bg-[var(--surface)] px-1.5 py-3 text-center shadow-[var(--card-shadow)] ring-1 ring-[var(--border)]/70 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_34px_-16px_rgba(180,83,9,0.5)] active:scale-[0.96] sm:min-h-0 sm:items-start sm:rounded-[20px] sm:p-4 sm:text-left lg:p-5"
-            >
-              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--accent),var(--accent-2))] opacity-80" />
-              <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_8px_18px_-8px_var(--accent)] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110 group-active:scale-95 sm:h-11 sm:w-11">
-                <Icon name={card.icon} size={20} />
-              </span>
-              <span className="mt-2 flex items-center gap-1 whitespace-nowrap text-[12.5px] font-bold leading-tight sm:mt-3 sm:text-[16px] sm:leading-snug">
-                <span className="sm:hidden">{card.shortLabel}</span>
-                <span className="hidden sm:inline">{card.label}</span>
-                <span aria-hidden="true" className="hidden text-[var(--accent)] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100 sm:inline-flex">
-                  <Icon name="chevron" size={15} />
-                </span>
-              </span>
-              <span className="mt-0.5 hidden text-sm leading-snug text-[var(--dim)] sm:block">{card.sub}</span>
-            </button>
-          ))}
-        </nav>
 
         {/* Reminder + counter sit with the path below the banner, not beside it */}
         <div className="w-full">
@@ -1456,58 +1424,44 @@ export function App() {
           </div>
         )}
 
-        {/* Daily counter — clean and simple, details always open */}
+        {/* Daily counter — compact one line (Option 1 Clean):
+            title + Streak/Total/Goal, today's count, Done button.
+            Goal bubbles stay, small, in one row below. */}
         <section
           id="recitation-counter"
           aria-label="Daily recitation counter"
           style={{ animationDelay: "380ms" }}
-          className="rise-in relative mt-3 scroll-mt-24 overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5"
+          className="rise-in relative mt-3 scroll-mt-24 overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] p-3.5 shadow-[var(--card-shadow)] sm:p-4"
         >
-          {/* Header row: title on the left, today's count + complete
-              button on the opposite (right) side. On mobile the button
-              drops to its own full-width row under title + count. */}
-          <div className="relative grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-3 sm:grid-cols-[1fr_auto_auto] sm:gap-x-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_10px_22px_-10px_var(--accent)]">
-                <Icon name="mala" size={22} />
-              </span>
-              <div className="min-w-0">
-                <h2 className="whitespace-nowrap text-xl font-extrabold leading-tight tracking-tight text-[var(--maroon)]">
-                  Your Counter
-                </h2>
-                <p className="hidden whitespace-nowrap text-[13px] leading-snug text-[var(--dim)] min-[420px]:block">
-                  Count every completed path 🙏
-                </p>
-              </div>
+          <div className="relative grid grid-cols-[1fr_auto_auto] items-center gap-x-2.5 sm:gap-x-4">
+            <div className="min-w-0">
+              <h2 className="whitespace-nowrap text-lg font-extrabold leading-tight tracking-tight text-[var(--maroon)] sm:text-xl">
+                Your Counter
+              </h2>
+              <p className="whitespace-nowrap text-[12px] leading-snug text-[var(--dim)] sm:text-[13px]">
+                Streak {stats.isPending ? "–" : streakDays} · Total {stats.isPending ? "–" : totalCount} · Goal {prefs.dailyGoal}
+              </p>
             </div>
 
-            {/* Today's count — opposite the title */}
-            <div className="relative flex items-center gap-2 justify-self-end" role="img" aria-label={`${todayCount} recitations today, goal ${prefs.dailyGoal}`}>
+            <div className="relative flex items-center justify-self-end" role="img" aria-label={`${todayCount} recitations today, goal ${prefs.dailyGoal}`}>
               {stats.isPending ? (
-                <span className="text-4xl font-extrabold leading-none text-[var(--accent)] sm:text-5xl">–</span>
+                <span className="text-3xl font-extrabold leading-none text-[var(--accent)] sm:text-4xl">–</span>
               ) : (
-                <AnimatedNumber value={todayCount} className="text-4xl font-extrabold leading-none text-[var(--accent-2)] sm:text-5xl" />
+                <AnimatedNumber value={todayCount} className="text-3xl font-extrabold leading-none text-[var(--accent-2)] sm:text-4xl" />
               )}
               {celebrate > 0 && (
-                <span key={celebrate} aria-hidden="true" className="float-plus pointer-events-none absolute -top-4 left-0 z-10 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-1.5 py-0.5 text-xs font-extrabold text-[var(--on-accent)] shadow-lg sm:-top-2 sm:left-6 sm:px-2 sm:text-sm">
+                <span key={celebrate} aria-hidden="true" className="float-plus pointer-events-none absolute -top-4 left-0 z-10 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-1.5 py-0.5 text-xs font-extrabold text-[var(--on-accent)] shadow-lg">
                   +1
                 </span>
               )}
-              <span className="leading-tight">
-                <span className="block whitespace-nowrap text-[13px] font-semibold text-[var(--dim)]">Recitations</span>
-                <span className="block whitespace-nowrap text-[13px] font-semibold text-[var(--dim)]">Today</span>
-              </span>
             </div>
 
-            {/* Short, clear label. Desktop gets a hover/focus tooltip;
-                mobile (no hover) gets the same hint as small text under
-                the button so people know to tap it after the path. */}
-            <div className="group/pathdone relative col-span-2 sm:col-span-1">
+            <div className="group/pathdone relative">
               <span
                 role="tooltip"
                 className="pointer-events-none absolute right-0 top-full z-20 mt-2 hidden -translate-y-1 whitespace-nowrap rounded-full bg-[#3b1d0e] px-3.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-[0_12px_28px_-10px_rgba(59,29,14,0.65)] transition-all duration-200 group-hover/pathdone:translate-y-0 group-hover/pathdone:opacity-100 group-focus-within/pathdone:translate-y-0 group-focus-within/pathdone:opacity-100 sm:block"
               >
-                <span aria-hidden="true" className="absolute -top-1 right-[84px] h-2.5 w-2.5 rotate-45 bg-[#3b1d0e]" />
+                <span aria-hidden="true" className="absolute -top-1 right-8 h-2.5 w-2.5 rotate-45 bg-[#3b1d0e]" />
                 <span className="relative">Tap after completing the path</span>
               </span>
               <button
@@ -1515,59 +1469,22 @@ export function App() {
                 onClick={() => handleAdjust(1)}
                 disabled={adjust.isPending || stats.isPending}
                 aria-label="Recitation Done — tap after completing the path"
-                aria-describedby="path-done-hint"
-                className="complete-btn group relative min-h-12 w-full overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-5 py-2.5 text-[15px] font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-12px_var(--accent)] active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:w-auto sm:text-base"
+                className="complete-btn group relative min-h-11 overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-4 py-2 text-[15px] font-bold leading-snug text-[var(--on-accent)] shadow-[0_14px_28px_-12px_var(--accent)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] disabled:opacity-60 sm:px-5 sm:text-base"
               >
-                <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-2 whitespace-nowrap">
-                  <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:scale-110">
-                    <Icon name="check" size={17} strokeWidth={2.8} />
-                  </span>
-                  Recitation Done 🙏
+                <span key={celebrate} className="btn-label-pop relative z-10 inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                  <Icon name="check" size={17} strokeWidth={2.8} />
+                  Done
                 </span>
               </button>
-              <p
-                id="path-done-hint"
-                className="mt-1.5 whitespace-nowrap text-center text-xs font-medium leading-snug text-[var(--dim)] sm:hidden"
-              >
-                Tap after completing the path
-              </p>
             </div>
           </div>
 
-            {/* Streak / Total / Goal — one slim row */}
-            <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
-              {([
-                { icon: "flame" as IconName, label: "Day streak", short: "Streak", value: streakDays, bg: "bg-[linear-gradient(135deg,#f59e0b,#ea580c)]" },
-                { icon: "book" as IconName, label: "Total paths", short: "Total", value: totalCount, bg: "bg-[linear-gradient(135deg,var(--accent),var(--maroon))]" },
-                { icon: "target" as IconName, label: "Daily goal", short: "Goal", value: prefs.dailyGoal, bg: "bg-[linear-gradient(135deg,#d97706,var(--gold))]" },
-              ]).map((tile) => (
-                <div key={tile.label} title={tile.label} className="stat-tile flex items-center justify-center gap-1.5 rounded-xl bg-[var(--tint)] px-1.5 py-1.5 sm:gap-2 sm:px-2.5">
-                  <span aria-hidden="true" className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white ${tile.bg}`}>
-                    <Icon name={tile.icon} size={16} />
-                  </span>
-                  <span className="min-w-0 leading-none">
-                    <span className="block whitespace-nowrap text-base font-extrabold leading-none">
-                      {stats.isPending && tile.label !== "Daily goal" ? "–" : <AnimatedNumber value={tile.value} />}
-                    </span>
-                    <span className="mt-0.5 block whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-[var(--dim)]">
-                      {tile.short}
-                    </span>
-                  </span>
-                </div>
-              ))}
-            </div>
-
-          {/* Daily goal bubbles */}
-          <div className="relative mt-3 rounded-3xl bg-[linear-gradient(135deg,var(--tint),transparent)] p-3 sm:p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <h3 className="inline-flex items-center gap-2 whitespace-nowrap text-[15px] font-bold sm:text-base">
-                <span aria-hidden="true" className="text-[var(--accent)]"><Icon name="sparkles" size={19} /></span>
-                {todayCount >= prefs.dailyGoal
-                  ? "Daily goal complete!"
-                  : "Choose your daily goal"}
-              </h3>
-            </div>
-            <div role="group" aria-label="Set daily goal" className="mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          {/* Daily goal — small bubbles in one row */}
+          <div className="relative mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <h3 className="whitespace-nowrap text-[13px] font-bold text-[var(--dim)]">
+              {todayCount >= prefs.dailyGoal ? "🎉 Daily goal complete!" : "Daily goal"}
+            </h3>
+            <div role="group" aria-label="Set daily goal" className="flex items-center gap-1.5 sm:gap-2">
               {GOAL_OPTIONS.map((goal) => {
                 const selected = prefs.dailyGoal === goal;
                 const reached = todayCount >= goal;
@@ -1578,36 +1495,28 @@ export function App() {
                     aria-pressed={selected}
                     aria-label={`Daily goal ${goal} recitations`}
                     onClick={() => setPrefs((p) => ({ ...p, dailyGoal: goal }))}
-                    className={`goal-bubble relative flex h-12 w-12 flex-col items-center justify-center rounded-full text-base font-extrabold transition-all duration-200 sm:h-14 sm:w-14 sm:text-lg ${
+                    className={`goal-bubble relative flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold transition-all duration-200 sm:h-10 sm:w-10 ${
                       selected
-                        ? "scale-110 bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_14px_26px_-10px_var(--accent)] ring-4 ring-[var(--accent)]/25"
-                        : "bg-[var(--surface)] text-[var(--dim)] shadow-[var(--card-shadow)] ring-1 ring-[var(--border)] hover:-translate-y-1 hover:text-[var(--accent-2)] hover:ring-[var(--accent)]/50 active:scale-95"
+                        ? "scale-105 bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow-[0_10px_20px_-8px_var(--accent)] ring-2 ring-[var(--accent)]/25"
+                        : "bg-[var(--tint)] text-[var(--dim)] ring-1 ring-[var(--border)] hover:-translate-y-0.5 hover:text-[var(--accent-2)] active:scale-95"
                     }`}
                   >
                     {goal}
-                    <span className={`whitespace-nowrap text-[9.5px] font-bold uppercase tracking-wide ${selected ? "opacity-90" : "opacity-70"}`}>
-                      {goal === 1 ? "path" : "paths"}
-                    </span>
                     {reached && (
-                      <span aria-hidden="true" className={`absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full shadow ${selected ? "bg-white text-[var(--accent-2)]" : "bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)]"}`}>
-                        <Icon name="check" size={11} />
+                      <span aria-hidden="true" className={`absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full shadow ${selected ? "bg-white text-[var(--accent-2)]" : "bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)]"}`}>
+                        <Icon name="check" size={9} />
                       </span>
                     )}
                   </button>
                 );
               })}
             </div>
-            <div aria-hidden="true" className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--border)]/80">
-              <div
-                className="goal-progress h-full rounded-full bg-[linear-gradient(90deg,#f59e0b,var(--accent),var(--accent-2))]"
-                style={{ width: `${Math.min(100, (todayCount / prefs.dailyGoal) * 100)}%` }}
-              />
-            </div>
-            {todayCount >= prefs.dailyGoal && (
-              <p role="status" className="goal-celebrate mt-2 text-center text-sm font-bold text-[var(--accent-2)]">
-                🎉 Jai Shree Ram 🙏
-              </p>
-            )}
+          </div>
+          <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--border)]/80">
+            <div
+              className="goal-progress h-full rounded-full bg-[linear-gradient(90deg,#f59e0b,var(--accent),var(--accent-2))]"
+              style={{ width: `${Math.min(100, (todayCount / prefs.dailyGoal) * 100)}%` }}
+            />
           </div>
 
           {notice && (
@@ -1629,7 +1538,7 @@ export function App() {
           )}
 
           {/* Counter details — always open, no accordion */}
-          <div className="relative mt-3 border-t border-[var(--border)] pt-3">
+          <div className="relative mt-2.5 border-t border-[var(--border)] pt-2.5">
             <div className="flex flex-nowrap items-center justify-between gap-2">
               <h3 className="whitespace-nowrap text-sm font-bold uppercase tracking-wide text-[var(--dim)]">Recent days</h3>
               <span className="flex gap-2">
@@ -1698,41 +1607,6 @@ export function App() {
           </div>
 </section>
 
-        {/* Share the app — WhatsApp first, native share sheet if the
-            phone offers one. Simple card under the counter. */}
-        <section
-          aria-label="Share Hanuman Chalisa"
-          className="rise-in mt-3 rounded-[var(--radius)] bg-[var(--surface)] p-4 text-center shadow-[var(--card-shadow)] sm:p-5"
-        >
-          <h2 className="text-lg font-extrabold leading-snug tracking-tight text-[var(--maroon)] sm:text-xl">
-            Share Hanuman Chalisa with family and friends 🙏
-          </h2>
-          <p className="mt-1 text-sm leading-snug text-[var(--dim)]">
-            Free daily paath in Hindi, English &amp; Punjabi
-          </p>
-          <div className="mt-3 flex items-stretch justify-center gap-2">
-            <button
-              type="button"
-              onClick={handleShareWhatsApp}
-              aria-label="Share Hanuman Chalisa on WhatsApp"
-              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#25d366,#128c7e)] px-5 py-2.5 text-[15px] font-bold leading-snug text-white shadow-[0_14px_28px_-12px_#128c7e] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] sm:max-w-xs sm:text-base"
-            >
-              <Icon name="share" size={19} />
-              Share on WhatsApp
-            </button>
-            {canNativeShare && (
-              <button
-                type="button"
-                onClick={handleShareNative}
-                aria-label="More ways to share"
-                title="More ways to share"
-                className="inline-flex min-h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-[var(--accent-2)] shadow-[var(--card-shadow)] ring-1 ring-[var(--border)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
-              >
-                <Icon name="share" size={20} />
-              </button>
-            )}
-          </div>
-        </section>
         </div>
         </>)}
 
@@ -2954,6 +2828,33 @@ export function App() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Share — small pill at bottom-left, opposite the floating
+          counter at bottom-right, so reading is not hindered. */}
+      {panel === null && !menuOpen && !versePickerOpen && (
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleShareWhatsApp}
+            aria-label="Share Hanuman Chalisa with family and friends on WhatsApp"
+            className="flex min-h-10 items-center gap-1.5 rounded-full bg-[#0e3b2e]/90 px-3.5 text-sm font-bold text-[#4ade80] shadow-[0_14px_32px_-12px_rgba(14,59,46,0.8)] ring-1 ring-[#25d366]/40 backdrop-blur transition-all active:scale-95"
+          >
+            <Icon name="share" size={16} />
+            Share
+          </button>
+          {canNativeShare && (
+            <button
+              type="button"
+              onClick={handleShareNative}
+              aria-label="More ways to share"
+              title="More ways to share"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface)]/85 text-[var(--accent-2)] opacity-90 shadow-[var(--card-shadow)] ring-1 ring-[var(--border)] backdrop-blur transition-all active:scale-95"
+            >
+              <Icon name="share" size={17} />
+            </button>
+          )}
         </div>
       )}
 
