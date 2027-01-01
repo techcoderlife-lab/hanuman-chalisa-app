@@ -1131,16 +1131,34 @@ export function App() {
       </div>
     ) : null;
 
-  const NAV_ITEMS: { view: Panel; icon: IconName; label: string; sub: string; counter?: boolean }[] = [
-    { view: null, icon: "book", label: "Read the Path", sub: "Doha & Chaupais" },
-    { view: null, icon: "check", label: "Recitation Counter", sub: `Today: ${todayCount} · tap to count`, counter: true },
-    { view: "pdf", icon: "download", label: "Download PDF", sub: "Save path on your phone" },
-    { view: "video", icon: "video", label: "Watch Full Video", sub: "Whole Chalisa in one video" },
-    { view: "jaap", icon: "mala", label: "Jaap Mala", sub: "108 Jaap Counter" },
-    { view: "bookmarks", icon: "bookmark", label: "Bookmarks", sub: bookmarks.length ? `${bookmarks.length} saved` : "Your saved verses" },
-    { view: "options", icon: "sliders", label: "Reading Options", sub: "Arth, Text Size, Listen Voice" },
-    { view: "options", icon: "bell", label: "Reminder", sub: prefs.reminderOn ? `Daily at ${prefs.reminderTime}` : "Daily path reminder" },
-    { view: "feedback", icon: "chat", label: "Feedback", sub: "Tell us what else you want" },
+  // Menu is grouped by category (Option B, approved 2027-01-01) so a
+  // future feature can simply be added to its group below.
+  type NavItem = { view: Panel; icon: IconName; label: string; sub: string; counter?: boolean };
+  const NAV_GROUPS: { heading: string; items: NavItem[] }[] = [
+    {
+      heading: "Read",
+      items: [
+        { view: null, icon: "book", label: "Read the Path", sub: "Doha & Chaupais" },
+        { view: null, icon: "check", label: "Recitation Counter", sub: `Today: ${todayCount} · tap to count`, counter: true },
+        { view: "jaap", icon: "mala", label: "Jaap Mala", sub: "108 Jaap Counter" },
+      ],
+    },
+    {
+      heading: "Tools",
+      items: [
+        { view: "pdf", icon: "download", label: "Download PDF", sub: "Save path on your phone" },
+        { view: "video", icon: "video", label: "Watch Full Video", sub: "Whole Chalisa in one video" },
+        { view: "bookmarks", icon: "bookmark", label: "Bookmarks", sub: bookmarks.length ? `${bookmarks.length} saved` : "Your saved verses" },
+      ],
+    },
+    {
+      heading: "Settings",
+      items: [
+        { view: "options", icon: "sliders", label: "Reading Options", sub: "Arth, Text Size, Listen Voice" },
+        { view: "options", icon: "bell", label: "Reminder", sub: prefs.reminderOn ? `Daily at ${prefs.reminderTime}` : "Daily path reminder" },
+        { view: "feedback", icon: "chat", label: "Feedback", sub: "Tell us what else you want" },
+      ],
+    },
   ];
 
   const switchRow = (
@@ -1223,33 +1241,41 @@ export function App() {
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] transition-all duration-200 hover:rotate-90 hover:bg-[var(--tint)] active:scale-90"><Icon name="close" size={18} /></button>
               </div>
             </div>
-            <ul className="flex-1 shrink-0 space-y-1 p-3">
-              {NAV_ITEMS.map((item, i) => (
-                <li key={item.label}>
-                  <button type="button" onClick={() => {
-                      openView(item.view);
-                      if (item.counter) {
-                        requestAnimationFrame(() => {
-                          document.getElementById("recitation-counter")?.scrollIntoView({ behavior: "smooth", block: "center" });
-                        });
-                      }
-                    }}
-                    aria-current={panel === item.view && item.label !== "Reminder" && !item.counter ? "page" : undefined}
-                    style={{ animationDelay: `${60 + i * 45}ms` }}
-                    className={`nav-item-in group relative flex min-h-[60px] w-full items-center gap-3.5 overflow-hidden rounded-2xl px-3 py-2.5 text-left transition-all duration-200 hover:translate-x-1 hover:bg-[var(--tint)] hover:shadow-[0_10px_24px_-14px_rgba(180,83,9,0.55)] active:scale-[0.98] ${panel === item.view && item.label !== "Reminder" && !item.counter ? "bg-[var(--tint)] shadow-[inset_0_0_0_1px_var(--border)]" : ""}`}>
-                    {panel === item.view && item.label !== "Reminder" && !item.counter && (
-                      <span aria-hidden="true" className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-[linear-gradient(180deg,var(--accent),var(--accent-2))]" />
-                    )}
-                    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent)] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110"><Icon name={item.icon} size={21} /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block whitespace-nowrap text-[17px] font-semibold">{item.label}</span>
-                      <span className="block truncate text-sm text-[var(--dim)]">{item.sub}</span>
-                    </span>
-                    <span aria-hidden="true" className="text-[var(--accent)] opacity-40 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100"><Icon name="chevron" size={18} /></span>
-                  </button>
-                </li>
+            <div className="flex-1 shrink-0 space-y-5 p-4">
+              {NAV_GROUPS.map((group, gi) => (
+                <section key={group.heading} aria-label={group.heading}>
+                  <h2 className="mb-2 px-1 text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">{group.heading}</h2>
+                  <ul className="overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--tint)]/70">
+                    {group.items.map((item, ii) => {
+                      const i = NAV_GROUPS.slice(0, gi).reduce((n, g) => n + g.items.length, 0) + ii;
+                      const active = panel === item.view && item.label !== "Reminder" && !item.counter;
+                      return (
+                        <li key={item.label} className={ii > 0 ? "border-t border-[var(--border)]" : ""}>
+                          <button type="button" onClick={() => {
+                              openView(item.view);
+                              if (item.counter) {
+                                requestAnimationFrame(() => {
+                                  document.getElementById("recitation-counter")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                                });
+                              }
+                            }}
+                            aria-current={active ? "page" : undefined}
+                            style={{ animationDelay: `${60 + i * 45}ms` }}
+                            className={`nav-item-in group relative flex min-h-[64px] w-full items-center gap-3.5 px-3.5 py-3 text-left transition-all duration-200 hover:bg-[var(--surface)]/70 active:scale-[0.98] ${active ? "bg-[var(--surface)] shadow-[inset_3px_0_0_var(--accent)]" : ""}`}>
+                            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface)] text-[var(--accent)] shadow-[var(--card-shadow)] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110"><Icon name={item.icon} size={21} /></span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block whitespace-nowrap text-[17px] font-semibold">{item.label}</span>
+                              <span className="block truncate text-sm text-[var(--dim)]">{item.sub}</span>
+                            </span>
+                            <span aria-hidden="true" className="text-[var(--accent)] opacity-40 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100"><Icon name="chevron" size={18} /></span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
             <div className="m-3 shrink-0 rounded-2xl bg-[var(--tint)] p-4 text-center">
               <p className="font-devanagari text-base text-[var(--maroon)]">जय श्री राम</p>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
