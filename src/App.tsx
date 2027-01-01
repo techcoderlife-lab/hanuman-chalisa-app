@@ -4,6 +4,8 @@ import { api } from "./api";
 import { chaupais, closingDoha, openingDohas, type Verse } from "./verses";
 import { meaningsHi, meaningsPa } from "./meanings";
 import hanumanImg from "./assets/hanuman";
+import banner2Img from "./assets/banner2";
+import banner3Img from "./assets/banner3";
 import { generateChalisaPdf, type PdfVerse } from "./pdf";
 
 function localDayKey(date = new Date()): string {
@@ -72,6 +74,13 @@ const MEANING_OPTIONS: { value: MeaningLang; label: string }[] = [
 const COUNTER_KEY = "hanuman-chalisa-counter";
 const PREFS_KEY = "hanuman-chalisa-prefs";
 const JAAP_KEY = "hanuman-chalisa-jaap";
+const SIYA_JAAP_KEY = "hanuman-chalisa-siya-jaap";
+const FLOAT_HIDDEN_KEY = "hanuman-chalisa-float-hidden";
+const BANNER_IMAGES = [
+  { src: hanumanImg, alt: "Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration" },
+  { src: banner2Img, alt: "Baby Hanuman ji smiling with his golden gada, marigolds and diya lamps" },
+  { src: banner3Img, alt: "Hanuman ji blessing, with temple, river and diya lamps at sunrise" },
+];
 const BOOKMARKS_KEY = "hanuman-chalisa-bookmarks";
 const REMINDER_DISMISSED_KEY = "hanuman-chalisa-reminder-dismissed";
 const FONT_SIZES = ["1.125rem", "1.3rem", "1.5rem", "1.75rem"];
@@ -205,9 +214,9 @@ interface JaapState {
   rounds: number;
 }
 
-function loadJaap(today: string): JaapState {
+function loadJaap(today: string, key: string = JAAP_KEY): JaapState {
   try {
-    const raw = localStorage.getItem(JAAP_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<JaapState>;
       if (parsed.day === today) {
@@ -297,7 +306,7 @@ function loadBookmarks(): number[] {
 }
 
 
-type IconName = "book" | "download" | "video" | "mala" | "bookmark" | "sliders" | "bell" | "chat" | "menu" | "close" | "chevron" | "chevronDown" | "chevronLeft" | "chevronRight" | "volume" | "check" | "share" | "list" | "card" | "play" | "pause" | "restart" | "flame" | "target" | "sparkles" | "trophy";
+type IconName = "book" | "download" | "video" | "mala" | "bookmark" | "sliders" | "bell" | "chat" | "menu" | "close" | "chevron" | "chevronDown" | "chevronLeft" | "chevronRight" | "volume" | "check" | "share" | "list" | "card" | "play" | "pause" | "restart" | "flame" | "target" | "sparkles" | "trophy" | "info";
 const ICON_PATHS: Record<IconName, ReactNode> = {
   book: (<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>),
   download: (<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>),
@@ -324,6 +333,7 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
   flame: (<><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></>),
   target: (<><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></>),
   sparkles: (<><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" /><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" /></>),
+  info: (<><circle cx="12" cy="12" r="10" /><line x1="12" y1="11" x2="12" y2="16" /><line x1="12" y1="8" x2="12.01" y2="8" /></>),
   trophy: (<><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2z" /></>),
 };
 function Icon({ name, size = 22, strokeWidth = 1.8 }: { name: IconName; size?: number; strokeWidth?: number }) {
@@ -387,6 +397,16 @@ export function App() {
   const [focusMode, setFocusMode] = useState(false);
   const [autoScroll, setAutoScroll] = useState(false);
   const [jaap, setJaap] = useState<JaapState>(() => loadJaap(today));
+  const [siyaJaap, setSiyaJaap] = useState<JaapState>(() => loadJaap(today, SIYA_JAAP_KEY));
+  const [jaapMode, setJaapMode] = useState<"hanuman" | "siya">("hanuman");
+  const activeJaap = jaapMode === "siya" ? siyaJaap : jaap;
+  const setActiveJaap = jaapMode === "siya" ? setSiyaJaap : setJaap;
+  const [todayInfoOpen, setTodayInfoOpen] = useState(false);
+  const todayInfoRef = useRef<HTMLDivElement>(null);
+  const [floatHidden, setFloatHidden] = useState(() => {
+    try { return localStorage.getItem(FLOAT_HIDDEN_KEY) === "1"; } catch { return false; }
+  });
+  const [bannerIndex, setBannerIndex] = useState(0);
   const [localCounter, setLocalCounter] = useState<DayCounts>(loadLocalCounter);
   const [jaapNotice, setJaapNotice] = useState("");
   const [bookmarks, setBookmarks] = useState<number[]>(loadBookmarks);
@@ -408,6 +428,7 @@ export function App() {
   const speechTimer = useRef<number | null>(null);
   const speaking = speakingIndex !== null;
   const [celebrate, setCelebrate] = useState(0);
+  const [petals, setPetals] = useState(0);
   const [feedbackName, setFeedbackName] = useState("");
   const [feedbackMessage, setFeedbackMessage] = useState("");
   const [feedbackError, setFeedbackError] = useState("");
@@ -436,6 +457,22 @@ export function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(SIYA_JAAP_KEY, JSON.stringify(siyaJaap));
+    } catch {
+      // ignore
+    }
+  }, [siyaJaap]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(FLOAT_HIDDEN_KEY, floatHidden ? "1" : "0");
+    } catch {
+      // ignore
+    }
+  }, [floatHidden]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem(COUNTER_KEY, JSON.stringify(localCounter));
     } catch {
       // ignore
@@ -459,6 +496,39 @@ export function App() {
     const t = setTimeout(() => setCelebrate(0), 1300);
     return () => clearTimeout(t);
   }, [celebrate]);
+
+  // Flower petals get their OWN longer timer. They used to share the
+  // 1.3s +1-badge timer above, so the petals were removed mid-fall
+  // (their fall takes ~3.4s with delays) and on iPhone they were
+  // barely seen. Never clear them from animationend either: that
+  // event bubbles from the first petal and may not fire on iOS.
+  useEffect(() => {
+    if (petals === 0) return;
+    const t = setTimeout(() => setPetals(0), 3700);
+    return () => clearTimeout(t);
+  }, [petals]);
+
+  // Slow banner rotation (skipped when the user prefers reduced motion).
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(
+      () => setBannerIndex((i) => (i + 1) % BANNER_IMAGES.length),
+      6500,
+    );
+    return () => clearInterval(t);
+  }, []);
+
+  // Close the "Today" info tooltip on tap/click outside it.
+  useEffect(() => {
+    if (!todayInfoOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!todayInfoRef.current?.contains(e.target as Node)) {
+        setTodayInfoOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [todayInfoOpen]);
 
   useEffect(() => {
     if (panel === "pdf") {
@@ -519,6 +589,8 @@ export function App() {
       queryClient.setQueryData(["stats", today], data);
       if (delta === 1) {
         setCelebrate((c) => c + 1);
+      setPetals((c) => c + 1);
+        setPetals((c) => c + 1);
         navigator.vibrate?.([30, 50, 30]);
       }
       setNotice(
@@ -730,7 +802,7 @@ export function App() {
 
   const tapJaap = () => {
     navigator.vibrate?.(10);
-    setJaap((prev) => {
+    setActiveJaap((prev) => {
       const next = prev.count + 1;
       if (next >= MALA) {
         setJaapNotice(
@@ -1112,10 +1184,26 @@ export function App() {
           <button type="button" onClick={() => openView(null)} className="min-w-0 flex-1 truncate text-left text-base font-bold sm:text-[17px] md:text-lg">
             Hanuman Chalisa
           </button>
-          <button type="button" onClick={() => openView(null)} aria-label={`Today ${todayCount} recitations. Go to path`}
-            className="shrink-0 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-3 py-1.5 text-sm font-bold text-[var(--on-accent)] shadow-[0_8px_20px_-8px_var(--accent)] sm:px-3.5">
-            Today: {todayCount}
-          </button>
+          <div ref={todayInfoRef} className="relative flex shrink-0 items-center gap-1"
+            onMouseEnter={() => setTodayInfoOpen(true)}
+            onMouseLeave={() => setTodayInfoOpen(false)}>
+            <button type="button" onClick={() => openView(null)} aria-label={`Today ${todayCount} recitations. Go to path`}
+              className="shrink-0 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-3 py-1.5 text-sm font-bold text-[var(--on-accent)] shadow-[0_8px_20px_-8px_var(--accent)] sm:px-3.5">
+              Today: {todayCount}
+            </button>
+            <button type="button" aria-label="What does Today mean?"
+              aria-expanded={todayInfoOpen} aria-describedby="today-info-tip"
+              onClick={() => setTodayInfoOpen((o) => !o)}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--dim)] transition-colors hover:text-[var(--accent)]">
+              <Icon name="info" size={18} />
+            </button>
+            {todayInfoOpen && (
+              <span id="today-info-tip" role="tooltip"
+                className="absolute right-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-2xl bg-[var(--text)] px-3.5 py-2.5 text-left text-[13px] font-medium leading-snug text-[var(--bg)] shadow-[0_16px_36px_-12px_rgba(0,0,0,0.55)]">
+                How many times you completed the path today
+              </span>
+            )}
+          </div>
         </div>
       </header>
 
@@ -1199,18 +1287,23 @@ export function App() {
             bar below the photo on mobile/tablet and on the left over the
             blurred area on desktop, never over the kid. */}
         <figure className="rise-in relative mt-2 overflow-hidden rounded-[28px] bg-[#fdeeda] shadow-[0_24px_48px_-20px_rgba(180,83,9,0.45)]">
-          <img
-            src={hanumanImg}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full scale-125 object-cover object-[70%_40%] blur-2xl saturate-150"
-          />
+          {BANNER_IMAGES.map((img, i) => (
+            <img key={img.alt} src={img.src} alt="" aria-hidden="true"
+              className={`absolute inset-0 h-full w-full scale-125 object-cover object-[70%_40%] blur-2xl saturate-150 transition-opacity duration-1000 ${i === bannerIndex ? "opacity-100" : "opacity-0"}`} />
+          ))}
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(100deg,rgba(255,243,224,0.55),rgba(255,243,224,0.12)_55%,rgba(255,226,190,0.3))]" />
-          <img
-            src={hanumanImg}
-            alt="Baby Hanuman ji sitting in namaste with his gada and diya lamps, soft saffron illustration"
-            className="relative block h-56 w-full object-contain object-center min-[400px]:h-64 sm:h-80 lg:h-[24rem] lg:object-right"
-          />
+          <div className="relative h-56 w-full min-[400px]:h-64 sm:h-80 lg:h-[24rem]">
+            {BANNER_IMAGES.map((img, i) => (
+              <img key={img.alt} src={img.src} alt={i === bannerIndex ? img.alt : ""}
+                aria-hidden={i !== bannerIndex}
+                className={`absolute inset-0 h-full w-full object-contain object-center transition-opacity duration-1000 lg:object-right ${i === bannerIndex ? "opacity-100" : "opacity-0"}`} />
+            ))}
+            <span aria-hidden="true" className="absolute right-3 top-3 z-10 flex gap-1.5">
+              {BANNER_IMAGES.map((img, i) => (
+                <span key={img.alt} className={`h-1.5 rounded-full transition-all duration-500 ${i === bannerIndex ? "w-4 bg-white" : "w-1.5 bg-white/50"}`} />
+              ))}
+            </span>
+          </div>
           <div aria-hidden="true" className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(58,20,2,0.62)_0%,rgba(58,20,2,0.28)_38%,transparent_62%)] lg:block" />
           <figcaption className="relative flex flex-col items-center bg-[linear-gradient(180deg,rgba(74,28,4,0.92),rgba(58,20,2,0.96))] px-4 py-4 text-center sm:py-5 lg:absolute lg:inset-y-0 lg:left-0 lg:max-w-[36rem] lg:items-start lg:justify-center lg:bg-none lg:px-10 lg:py-0 lg:text-left">
             <span className="mb-3 hidden w-fit rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold tracking-wide text-[#ffe9c9] ring-1 ring-white/25 backdrop-blur-sm lg:inline-block">
@@ -1955,23 +2048,35 @@ export function App() {
               "jaap",
               "mala",
               "Jaap Mala Counter",
-              jaap.count > 0 || jaap.rounds > 0
-                ? `Today: ${jaap.count} / ${MALA}${jaap.rounds > 0 ? ` · ${jaap.rounds} ${jaap.rounds === 1 ? "mala" : "malas"} done` : ""}`
+              activeJaap.count > 0 || activeJaap.rounds > 0
+                ? `Today: ${activeJaap.count} / ${MALA}${activeJaap.rounds > 0 ? ` · ${activeJaap.rounds} ${activeJaap.rounds === 1 ? "mala" : "malas"} done` : ""}`
                 : "Tap for each jaap · 108 = one mala",
             )}
             {panel === "jaap" && (
               <div className="px-4 pb-5 text-center sm:px-6 sm:pb-6">
-                <p className="text-sm text-[var(--dim)]">
-                  Say the name, tap the circle. One mala is {MALA} jaap.
+                <div role="group" aria-label="Choose jaap" className="mx-auto flex w-fit max-w-full rounded-full bg-[var(--tint)] p-1">
+                  {([
+                    { mode: "hanuman" as const, label: "Hanuman Jaap" },
+                    { mode: "siya" as const, label: "Siya Ram Jaap" },
+                  ]).map((opt) => (
+                    <button key={opt.mode} type="button" aria-pressed={jaapMode === opt.mode}
+                      onClick={() => { setJaapMode(opt.mode); setJaapNotice(""); }}
+                      className={`min-h-10 whitespace-nowrap rounded-full px-4 text-sm font-bold transition-all ${jaapMode === opt.mode ? "bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-[var(--on-accent)] shadow" : "text-[var(--dim)]"}`}>
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-3 text-sm text-[var(--dim)]">
+                  {jaapMode === "siya" ? "Say Siya Ram, tap the circle." : "Say the name, tap the circle."} One mala is {MALA} jaap.
                 </p>
                 <button
                   type="button"
                   onClick={tapJaap}
-                  aria-label={`Jaap counter, ${jaap.count} of ${MALA}. Tap to count one jaap`}
+                  aria-label={`Jaap counter, ${activeJaap.count} of ${MALA}. Tap to count one jaap`}
                   className="mx-auto mt-4 flex h-40 w-40 flex-col items-center justify-center rounded-full border-4 border-[var(--accent)] bg-[var(--bg)] shadow-inner transition-transform active:scale-95 sm:h-48 sm:w-48"
                 >
                   <span className="text-5xl font-semibold leading-none text-[var(--accent)]">
-                    {jaap.count}
+                    {activeJaap.count}
                   </span>
                   <span className="mt-1 text-sm text-[var(--dim)]">
                     of {MALA} · tap 🙏
@@ -1983,12 +2088,12 @@ export function App() {
                 >
                   <div
                     className="h-full rounded-full bg-[var(--accent)] transition-all"
-                    style={{ width: `${(jaap.count / MALA) * 100}%` }}
+                    style={{ width: `${(activeJaap.count / MALA) * 100}%` }}
                   />
                 </div>
                 <p className="mt-2 text-sm text-[var(--dim)]">
-                  {jaap.rounds > 0
-                    ? `${jaap.rounds} ${jaap.rounds === 1 ? "mala" : "malas"} completed today`
+                  {activeJaap.rounds > 0
+                    ? `${activeJaap.rounds} ${activeJaap.rounds === 1 ? "mala" : "malas"} completed today`
                     : "No mala completed yet today"}
                 </p>
                 {jaapNotice && (
@@ -1996,11 +2101,11 @@ export function App() {
                     {jaapNotice}
                   </p>
                 )}
-                {(jaap.count > 0 || jaap.rounds > 0) && (
+                {(activeJaap.count > 0 || activeJaap.rounds > 0) && (
                   <button
                     type="button"
                     onClick={() => {
-                      setJaap({ day: today, count: 0, rounds: 0 });
+                      setActiveJaap({ day: today, count: 0, rounds: 0 });
                       setJaapNotice("");
                     }}
                     className="mt-2 min-h-10 text-sm font-medium text-[var(--dim)] underline"
@@ -2671,12 +2776,36 @@ export function App() {
         </div>
       )}
 
-      {celebrate > 0 && (
+      {panel === null && !menuOpen && (
+        floatHidden ? (
+          <button type="button" aria-label="Show recitation counter button"
+            onClick={() => setFloatHidden(false)}
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface)]/85 text-[var(--accent)] opacity-75 shadow-[var(--card-shadow)] ring-1 ring-[var(--border)] backdrop-blur transition-all active:scale-95">
+            <Icon name="check" size={17} strokeWidth={2.6} />
+          </button>
+        ) : (
+          <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 flex items-center gap-0.5 rounded-full bg-[var(--surface)]/90 p-1 shadow-[0_14px_32px_-12px_rgba(180,83,9,0.55)] ring-1 ring-[var(--border)] backdrop-blur">
+            <button type="button" onClick={() => handleAdjust(1)}
+              disabled={adjust.isPending || stats.isPending}
+              aria-label={`Recitation Done. Today ${todayCount}. Tap after completing the path`}
+              className="flex min-h-10 items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-3.5 text-sm font-extrabold text-[var(--on-accent)] transition-all active:scale-95 disabled:opacity-60">
+              <Icon name="check" size={16} strokeWidth={3} />
+              {todayCount}
+            </button>
+            <button type="button" aria-label="Hide counter button"
+              onClick={() => setFloatHidden(true)}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--dim)] transition-colors hover:text-[var(--text)]">
+              <Icon name="close" size={14} />
+            </button>
+          </div>
+        )
+      )}
+
+      {petals > 0 && (
         <div
-          key={celebrate}
+          key={petals}
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
-          onAnimationEnd={() => setCelebrate(0)}
         >
           {Array.from({ length: 24 }, (_, i) => (
             <span
