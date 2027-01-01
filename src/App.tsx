@@ -2145,139 +2145,25 @@ export function App() {
               "feedback",
               "chat",
               "Feedback & Suggestions",
-              feedback.data && feedback.data.items.length > 0
-                ? `${feedback.data.items.length} ${feedback.data.items.length === 1 ? "suggestion" : "suggestions"} · tell us what else you want`
-                : "Tell us what else you want in this app",
+              "Coming soon",
             )}
             {panel === "feedback" && (
-              <div className="px-4 pb-5 sm:px-6 sm:pb-6">
-                <p className="text-sm text-[var(--dim)]">
-                  What else would you like in this app? Write your suggestion
-                  — it is saved on this device and shown in the list below.
+              <div className="px-4 pb-6 text-center sm:px-6">
+                <p className="text-xl font-bold text-[var(--text)]">
+                  Feedback coming soon 🙏
                 </p>
-                <form
-                  className="mt-3 space-y-3"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (feedbackMessage.trim().length < 3) {
-                      setFeedbackError("Please write your suggestion first.");
-                      setFeedbackNotice("");
-                      return;
-                    }
-                    submitFeedback.mutate();
-                  }}
+                <p className="mx-auto mt-2 max-w-md text-base leading-relaxed text-[var(--dim)]">
+                  We are working on it. Please follow us on Instagram
+                  @kidos.studioo
+                </p>
+                <a
+                  href="https://instagram.com/kidos.studioo"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-6 py-3 text-base font-semibold text-[var(--on-accent)] shadow-[0_8px_20px_-8px_var(--accent)]"
                 >
-                  <div>
-                    <label
-                      htmlFor="feedback-name"
-                      className="text-[15px] font-medium text-[var(--dim)]"
-                    >
-                      Your name (optional)
-                    </label>
-                    <input
-                      maxLength={40}
-                      id="feedback-name"
-                      value={feedbackName}
-                      onChange={(e) => setFeedbackName(e.target.value)}
-                      placeholder="e.g. Simran"
-                      className="mt-1.5 min-h-12 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="feedback-message"
-                      className="text-[15px] font-medium text-[var(--dim)]"
-                    >
-                      Your suggestion
-                    </label>
-                    <textarea
-                      maxLength={500}
-                      id="feedback-message"
-                      value={feedbackMessage}
-                      onChange={(e) => {
-                        setFeedbackMessage(e.target.value);
-                        if (feedbackError) setFeedbackError("");
-                      }}
-                      rows={3}
-                      placeholder="e.g. Please add Bajrang Baan also…"
-                      className="mt-1.5 w-full rounded-2xl border border-transparent bg-[var(--tint)] px-3 py-2.5 text-base text-[var(--text)]"
-                    />
-                    <p className="mt-1 text-right text-xs text-[var(--dim)]">
-                      {feedbackMessage.length} / 500
-                    </p>
-                  </div>
-                  {feedbackError && (
-                    <p role="alert" className="text-sm text-[var(--maroon)]">
-                      {feedbackError}
-                    </p>
-                  )}
-                  {feedbackNotice && (
-                    <p role="status" className="text-sm font-medium text-[var(--maroon)]">
-                      {feedbackNotice}
-                    </p>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={submitFeedback.isPending}
-                    className="min-h-12 w-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] shadow-[0_8px_20px_-8px_var(--accent)] px-4 py-3 text-base font-semibold text-[var(--on-accent)] disabled:opacity-60"
-                  >
-                    {submitFeedback.isPending
-                      ? "Saving…"
-                      : "Send suggestion 🙏"}
-                  </button>
-                </form>
-
-                <h3 className="mt-5 text-sm font-semibold text-[var(--dim)]">
-                  Your suggestions on this device
-                </h3>
-                {feedback.isPending ? (
-                  <p className="mt-2 text-sm text-[var(--dim)]">Loading…</p>
-                ) : feedback.isError ? (
-                  <p role="alert" className="mt-2 text-sm text-[var(--maroon)]">
-                    Suggestions could not be loaded.{" "}
-                    <button
-                      type="button"
-                      className="font-semibold underline"
-                      onClick={() => feedback.refetch()}
-                    >
-                      Try again
-                    </button>
-                  </p>
-                ) : feedback.data.items.length === 0 ? (
-                  <p className="mt-2 text-sm text-[var(--dim)]">
-                    No suggestions yet — yours can be the first.
-                  </p>
-                ) : (
-                  <ul className="mt-2 divide-y divide-[var(--border)]">
-                    {feedback.data.items.map((item) => (
-                      <li key={item.id} className="py-3">
-                        <p className="whitespace-pre-wrap text-base leading-relaxed">
-                          {item.message}
-                        </p>
-                        <p className="mt-1 flex items-center justify-between gap-2 text-xs text-[var(--dim)]">
-                          <span>
-                            {item.name ?? "Anonymous"} ·{" "}
-                            {new Date(item.createdAt).toLocaleDateString(
-                              undefined,
-                              { day: "numeric", month: "short", year: "numeric" },
-                            )}
-                          </span>
-                          {feedback.data.isOwner && (
-                            <button
-                              type="button"
-                              aria-label={`Remove suggestion by ${item.name ?? "Anonymous"}`}
-                              disabled={deleteFeedback.isPending}
-                              onClick={() => deleteFeedback.mutate(item.id)}
-                              className="min-h-10 shrink-0 px-2 text-sm font-medium underline disabled:opacity-40"
-                            >
-                              Remove
-                            </button>
-                          )}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                  Follow on Instagram
+                </a>
               </div>
             )}
           </div>
