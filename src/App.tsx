@@ -2651,6 +2651,96 @@ export function App() {
             </p>
           </section>
         )}
+
+        {/* SEO / About accordion: collapsed so the homepage stays clean,
+            but the full text is always in the page for search engines. */}
+        <section aria-label="About Hanuman Chalisa" className="mx-auto mt-10 w-full max-w-3xl">
+          <details className="seo-accordion overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] ring-1 ring-[var(--border)]">
+            <summary className="flex cursor-pointer items-center gap-3 px-5 py-4 sm:px-6">
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
+                  About Hanuman Chalisa
+                </span>
+                <span className="mt-1 block text-lg font-bold leading-snug text-[var(--text)] sm:text-xl">
+                  Hanuman Chalisa Online — Daily Paath
+                </span>
+                <span lang="hi" className="font-devanagari mt-0.5 block text-base text-[var(--maroon)]">
+                  श्री हनुमान चालीसा
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="seo-chevron flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-lg text-[var(--accent)]"
+              >
+                ⌄
+              </span>
+            </summary>
+            <div className="border-t border-[var(--border)] px-5 py-5 sm:px-6">
+              <div className="space-y-3 text-[15px] leading-relaxed text-[var(--text)]">
+                <p>
+                  The Hanuman Chalisa was written by Goswami Tulsidas. Its 40
+                  chaupais praise Hanuman Ji&apos;s strength, courage, devotion
+                  and selfless service to Lord Ram, and devotees read it for
+                  protection, peace and confidence in difficult times.
+                </p>
+                <p>
+                  You can do this daily paath in the morning or evening.
+                  Tuesday and Saturday are considered especially auspicious
+                  for Hanuman Ji, but the Chalisa can be read with devotion on
+                  any day.
+                </p>
+                <p>
+                  This free Hanuman Chalisa online app lets you read the full
+                  path with meaning in Hindi, English and Punjabi. Use the
+                  recitation counter to track your daily paath and streak, and
+                  the 108 jaap mala for Hanuman Ji and Siya Ram jaap.
+                </p>
+              </div>
+
+              <h2 className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
+                Common Questions
+              </h2>
+              <div className="mt-3 space-y-2.5">
+                <details className="seo-accordion rounded-2xl bg-[var(--tint)] px-4 py-3">
+                  <summary className="flex cursor-pointer items-center gap-2 font-semibold text-[var(--text)]">
+                    <span className="flex-1">When should I read Hanuman Chalisa?</span>
+                    <span aria-hidden="true" className="seo-chevron text-[var(--accent)]">⌄</span>
+                  </summary>
+                  <p className="pt-2 text-[15px] leading-relaxed text-[var(--text)]">
+                    You can read Hanuman Chalisa in the morning or evening.
+                    Tuesday and Saturday are especially auspicious for Hanuman
+                    Ji, but it can be read with devotion on any day.
+                  </p>
+                </details>
+                <details className="seo-accordion rounded-2xl bg-[var(--tint)] px-4 py-3">
+                  <summary className="flex cursor-pointer items-center gap-2 font-semibold text-[var(--text)]">
+                    <span className="flex-1">How many times should I read Hanuman Chalisa?</span>
+                    <span aria-hidden="true" className="seo-chevron text-[var(--accent)]">⌄</span>
+                  </summary>
+                  <p className="pt-2 text-[15px] leading-relaxed text-[var(--text)]">
+                    Many devotees read Hanuman Chalisa once daily. Some read it
+                    3, 5, 7 or 11 times. The recitation counter in this app
+                    helps you track your daily paath and streak.
+                  </p>
+                </details>
+                <details className="seo-accordion rounded-2xl bg-[var(--tint)] px-4 py-3">
+                  <summary className="flex cursor-pointer items-center gap-2 font-semibold text-[var(--text)]">
+                    <span className="flex-1">Is Hanuman Chalisa meaning available in English?</span>
+                    <span aria-hidden="true" className="seo-chevron text-[var(--accent)]">⌄</span>
+                  </summary>
+                  <p className="pt-2 text-[15px] leading-relaxed text-[var(--text)]">
+                    Yes. This free app gives Hanuman Chalisa meaning in Hindi,
+                    English and Punjabi, so everyone in the family can
+                    understand every verse.
+                  </p>
+                </details>
+              </div>
+            </div>
+          </details>
+          <p className="pt-5 text-center text-sm text-[var(--dim)]">
+            Jai Shree Ram 🙏 · Little Heart Studio
+          </p>
+        </section>
         </>)}
       </main>
 

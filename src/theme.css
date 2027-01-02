@@ -298,3 +298,12 @@ select {
   .eq-bars span { animation: none; }
   .speaking-line { transition: none; }
 }
+
+/* SEO About accordion (native details/summary, content stays in DOM) */
+.seo-accordion > summary { list-style: none; }
+.seo-accordion > summary::-webkit-details-marker { display: none; }
+.seo-accordion .seo-chevron { transition: transform 0.25s ease; }
+.seo-accordion[open] > summary .seo-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .seo-accordion .seo-chevron { transition: none; }
+}
