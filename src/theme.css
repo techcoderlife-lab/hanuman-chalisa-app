@@ -302,8 +302,13 @@ select {
 /* SEO About accordion (native details/summary, content stays in DOM) */
 .seo-accordion > summary { list-style: none; }
 .seo-accordion > summary::-webkit-details-marker { display: none; }
-.seo-accordion .seo-chevron { transition: transform 0.25s ease; }
-.seo-accordion[open] > summary .seo-chevron { transform: rotate(180deg); }
+.seo-accordion .seo-chevron { transition: transform 0.3s ease, background-color 0.2s ease, color 0.2s ease; }
+.seo-accordion > summary:hover .seo-chevron,
+.seo-accordion > summary:focus-visible .seo-chevron { background-color: var(--accent); color: var(--on-accent); }
+.seo-accordion > summary:active .seo-chevron { transform: scale(0.92); }
+.seo-accordion[open] > summary .seo-chevron { transform: rotate(180deg); background-color: var(--accent); color: var(--on-accent); }
+.seo-accordion[open] > summary:active .seo-chevron { transform: rotate(180deg) scale(0.92); }
+.seo-accordion > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) {
   .seo-accordion .seo-chevron { transition: none; }
 }

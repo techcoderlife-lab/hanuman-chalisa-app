@@ -2654,14 +2654,14 @@ export function App() {
 
         {/* SEO / About accordion: collapsed so the homepage stays clean,
             but the full text is always in the page for search engines. */}
-        <section aria-label="About Hanuman Chalisa" className="mx-auto mt-10 w-full max-w-3xl">
-          <details className="seo-accordion overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)] ring-1 ring-[var(--border)]">
-            <summary className="flex cursor-pointer items-center gap-3 px-5 py-4 sm:px-6">
+        <section aria-label="About Hanuman Chalisa" className="mt-8 w-full">
+          <details className="seo-accordion overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
+            <summary className="flex cursor-pointer items-center gap-3 px-5 py-3 sm:px-6 lg:px-8 lg:py-3.5">
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
                   About Hanuman Chalisa
                 </span>
-                <span className="mt-1 block text-lg font-bold leading-snug text-[var(--text)] sm:text-xl">
+                <span className="mt-1 block text-lg font-extrabold leading-snug tracking-tight text-[var(--maroon)] sm:text-xl">
                   Hanuman Chalisa Online — Daily Paath
                 </span>
                 <span lang="hi" className="font-devanagari mt-0.5 block text-base text-[var(--maroon)]">
@@ -2675,7 +2675,7 @@ export function App() {
                 ⌄
               </span>
             </summary>
-            <div className="border-t border-[var(--border)] px-5 py-5 sm:px-6">
+            <div className="border-t border-[var(--border)] px-5 py-5 sm:px-6 lg:grid lg:grid-cols-2 lg:gap-10 lg:px-8 lg:py-6">
               <div className="space-y-3 text-[15px] leading-relaxed text-[var(--text)]">
                 <p>
                   The Hanuman Chalisa was written by Goswami Tulsidas. Its 40
@@ -2697,7 +2697,8 @@ export function App() {
                 </p>
               </div>
 
-              <h2 className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
+              <div>
+              <h2 className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)] lg:mt-0">
                 Common Questions
               </h2>
               <div className="mt-3 space-y-2.5">
@@ -2734,6 +2735,7 @@ export function App() {
                     understand every verse.
                   </p>
                 </details>
+              </div>
               </div>
             </div>
           </details>
